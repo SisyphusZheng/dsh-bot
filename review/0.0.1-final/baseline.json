@@ -1,0 +1,129 @@
+{
+  "schema": "dsh-bot/0.0.1-final/baseline@1",
+  "capturedAt": "2026-11-02T19:20:00+08:00",
+  "capturedBy": "lead (0.0.1 completion run)",
+  "purpose": "Phase 0 machine-verifiable baseline. Every value below was read from the running system; nothing is carried over from an earlier chat or document.",
+  "workspace": {
+    "controlRepo": "/Users/zhengzhi/Documents/projects/dsh-bot",
+    "controlRepoNote": "The clone whose .git hosts every worktree. Its own main worktree is empty with 16647 staged deletions (pre-existing condition, not caused by this run); it was left untouched. Do not build from it.",
+    "activeWorktree": "/Users/zhengzhi/Documents/projects/dsh-bot-final",
+    "activeBranch": "work/0.0.1-release",
+    "protectiveBundle": "/Users/zhengzhi/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/pre-work-all-branches.bundle",
+    "protectiveBundleSha256": "66775e073eab39ee3116616f9679c193b06843f390f035a9709b2b1832db7237",
+    "protectiveBundleVerified": "git bundle verify → 'okay', 8 refs, complete history",
+    "otherWorktrees": {
+      "/Users/zhengzhi/Documents/projects/dsh-bot-closure": "work/0.0.1-closure-final @ 5d8acc678e (pre-public-cleanup history; contains evidence files the public tree archived). Read-only reference.",
+      "/Users/zhengzhi/Documents/projects/dsh-bot-0.0.1": "work/0.0.1-closure @ de5f10dcb7",
+      "/Users/zhengzhi/Documents/projects/dsh-bot-beta2": "work/0.0.1-beta2 @ c772c2df63",
+      "/Users/zhengzhi/Documents/projects/dsh-bot": "main @ 5418caecad, empty working tree"
+    }
+  },
+  "git": {
+    "head": "7bb579554f0ece319d6e77e916feafa147ae06c2",
+    "tree": "4751b55f05a8a9590dc48ffdca0779f121f84f22",
+    "headSubject": "chore(repo): archive same-day review records, drop generated evidence and duplicate reports",
+    "headDate": "2026-11-02T18:07:21+08:00",
+    "dirtyFiles": 0,
+    "baseRef": "origin/work/0.0.1-closure-final",
+    "originMain": "7bb579554f0ece319d6e77e916feafa147ae06c2",
+    "originClosureFinal": "7bb579554f0ece319d6e77e916feafa147ae06c2",
+    "originClosure": "b739c25c4b63a8eb3694ce99e5ae10d1c7f0ff2c",
+    "originBeta2": "914d7399543a504407f8361e27f7f10511cfec1d",
+    "remote": "https://github.com/SisyphusZheng/dsh-bot.git",
+    "historyNote": "The remote main and work/0.0.1-closure-final were force-updated on 2026-11-02 18:07 to a public-cleanup history that archives evidence out of the tree. Local work/0.0.1-closure-final @ 5d8acc678e is the pre-cleanup equivalent: the two trees differ in 334 files, of which 20 are source/doc path-string redactions and the rest are archived evidence. Source behaviour is identical.",
+    "tags": {
+      "0.0.1-beta1": "649c6cd4340e4aa1c6cb99aab0b379cd35e928e0",
+      "v0.0.1-beta": "5418caecad7beda062daedc848376ba805c8cda3"
+    }
+  },
+  "product": {
+    "name": "dsh-bot",
+    "version": "0.0.1-beta2",
+    "versionSources": [
+      "product/versions.json (product.version)",
+      "apps/desktop/package.json (version)",
+      "nisse/packages/host-integration/lib/index.js:390 (hardcoded fallback)",
+      "nisse/packages/host-integration/lib/index.js:1449 (hardcoded host.epoch)",
+      "nisse/packages/host-integration/lib/conversation-service.mjs:1328 (hardcoded fallback)"
+    ],
+    "versionSourceVerdict": "No single runtime source of truth. Three production code sites hardcode '0.0.1-beta2' as a fallback and no spawner sets NISSE_PRODUCT_VERSION, so the packaged app reports the literal. This is a real S2 duplication defect and must be fixed before the 0.0.1 bump, not string-replaced.",
+    "bundleId": "ai.nisse.app (internal, provisional)",
+    "signing": "ad-hoc internal signature; not Developer ID, not notarized (R layer, deferred to 0.1.0)"
+  },
+  "runtime": {
+    "name": "DeepSeek Harness",
+    "version": "0.2.1-rc.3",
+    "upstreamTag": "dsh-v0.2.1-rc.3",
+    "upstreamCommit": "1f81c047fc48fa190a683e469daa699857e9afe8",
+    "contract": "product version and runtime version are independent; this run does not upgrade the runtime",
+    "contractSource": ".agent/PRODUCT-RUNTIME-VERSION-CONTRACT.md"
+  },
+  "toolchain": {
+    "node": "v24.18.0",
+    "pnpm": "11.28.5 (pinned by package.json packageManager; invoked via npx --yes pnpm@11.28.5)",
+    "pythonSystem": "3.14.6 (/opt/homebrew/bin/python3) — not used for the product",
+    "pythonVoice": "3.12.13 via .mvv-build/voice-venv (uv-managed, requirements-macos.lock)",
+    "pythonMemory": "3.12.13 via .mvv-build/memory-venv",
+    "uv": "0.12.3",
+    "xcodeSelect": "/Library/Developer/CommandLineTools (Command Line Tools only; sufficient for unsigned builds)",
+    "macos": "26.5.1",
+    "arch": "arm64",
+    "git": "2.39.5 (Apple Git-154)"
+  },
+  "disk": {
+    "volume": "/System/Volumes/Data",
+    "freeGiB": 14.6,
+    "buildGuard": "product/tools/build-macos.sh refuses to start under 8 GiB free and states ~5.8 GiB incremental need",
+    "consequence": "One packaged build plus native acceptance fits, but there is no room for a second full Electron package tree. Build caches were cloned with APFS copy-on-write from dsh-bot-closure instead of being rebuilt."
+  },
+  "installedApplication": {
+    "path": "/Applications/dsh-bot.app",
+    "version": "0.0.1-beta",
+    "installedAt": "2026-10-26T00:49",
+    "protection": "Preexisting user installation. This run must not overwrite or delete it; acceptance installs to isolated user-data and staging paths."
+  },
+  "existingArtifacts": [
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/closure-40be8ef8/dsh-bot-0.0.1-beta2-40be8ef8-mac-arm64-unsigned.dmg (the last E-layer accepted candidate, 702,290,843 B, SHA-256 10db0f13b36485359d4c26473ab212a295c5d644fe8348232dfa3f8dd1bf1071, source 40be8ef8)",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/voice-fixes-5d8acc67/dsh-bot-0.0.1-beta2-5d8acc67-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/voice-fixes-c69e552c/dsh-bot-0.0.1-beta2-c69e552c-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/voice-fixes-699d62e4/dsh-bot-0.0.1-beta2-699d62e4-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/option-repair-ca529861/dsh-bot-0.0.1-beta2-ca529861-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/option-repair-6da1276a/dsh-bot-0.0.1-beta2-6da1276a-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/option-repair-d169c245/dsh-bot-0.0.1-beta2-d169c245-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/0.0.1-beta-f801a59b/dsh-bot-0.0.1-beta-f801a59b-mac-arm64-unsigned.dmg (recorded rollback candidate)",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/beta2/7d15cb18/dsh-bot-0.0.1-beta2-7d15cb18-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-candidates/beta2/6a6cdfd8/dsh-bot-0.0.1-beta2-6a6cdfd8-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/dsh-bot-backups/artifacts-20261031/dsh-bot-0.0.1-beta-c2ae35b2-mac-arm64-unsigned.dmg",
+    "/Users/zhengzhi/Documents/projects/nisse/dist/v0.1/whalegirlbot-0.1.0-mac-arm64-unsigned.dmg (legacy name)",
+    "/Users/zhengzhi/Documents/projects/nisse/dist/rc3-closure/dsh-bot-0.0.1-beta-mac-arm64-unsigned.dmg (legacy name)"
+  ],
+  "verificationEntryPoints": {
+    "unified": "bash product/tools/verify-local.sh",
+    "build": "bash product/tools/build-macos.sh",
+    "nativeAcceptance": "bash product/tools/accept-beta2-macos.sh <dmg> (superseded by accept-macos.sh in the entry's own list)",
+    "gates": "node product/tools/gate-map.mjs",
+    "stability": "node product/tools/stability-beta2.mjs --rounds 3",
+    "upstreamIntegrity": "node product/tools/verify-upstream.mjs",
+    "docs": "node product/tools/verify-product-docs.mjs",
+    "note": "verify-local.sh requires a voice Python with requirements-macos.lock installed; it exits 2 with an explicit BLOCKED-ENVIRONMENT message otherwise. .mvv-build/voice-venv is present in this worktree."
+  },
+  "knownDeviations": [
+    "verify-translation-pairing exits 1: 9 product documents added zh-only without an English pair or .i18n.yaml.",
+    "verify-repository-references exits 1: 222 references (180 pre-existing + index-identity references in product/CURRENT-STATUS.md). Maintained-file policy forbids recording commit identifiers while the status index requires artifact identity.",
+    "verify-md-wrap reports README.md:126 and README.zh.md:126 pre-existing HTML anchor lines.",
+    "product/CURRENT-STATUS.md §1-§9 are a 2026-10-31 snapshot bound to 40be8ef8; only §0 describes the 2026-11-02 public release."
+  ],
+  "layers": {
+    "E_engineering": "PASS as recorded for source 40be8ef8 + DMG 10db0f13; NOT transferable to this HEAD (7bb579554f) — this run must re-establish it.",
+    "U_usable": "NOT PASS. Real provider, real microphone, TCC, real personal Hindsight data are BLOCKED-EXTERNAL.",
+    "R_release": "NOT STARTED. Developer ID signing, notarization, update feed are DEFERRED to 0.1.0."
+  },
+  "environmentCapabilities": {
+    "buildMacArm64": "AVAILABLE (Apple Silicon macOS 26.5.1, CLT, uv, node 24, pnpm pinned)",
+    "nativeLaunchAndQuit": "AVAILABLE (headless acceptance harness exists and ran on this machine before)",
+    "realProviderKeys": "UNAVAILABLE to this run (no key in environment; must not be fabricated)",
+    "physicalMicrophoneAndHumanVoice": "UNAVAILABLE to this run (requires the human user)",
+    "tccGrants": "Requires the human user to grant macOS permissions in System Settings",
+    "realPersonalHindsightData": "UNAVAILABLE to this run (user's personal memory bank must not be touched without explicit approval)"
+  }
+}

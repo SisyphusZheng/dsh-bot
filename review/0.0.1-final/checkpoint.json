@@ -1,0 +1,122 @@
+{
+  "schema": "dsh-bot/0.0.1-final/checkpoint@1",
+  "objective": "Take dsh-bot from 0.0.1-beta2 development candidate to a complete, stable, architecture-clean 0.0.1 product, with evidence and a macOS candidate bound to the frozen source.",
+  "currentPhase": "Phase 0 → Phase 1 transition",
+  "phases": [
+    {
+      "id": "Phase 0",
+      "title": "Baseline freeze and full audit",
+      "status": "IN_PROGRESS",
+      "deliverables": {
+        "baseline.json": "DONE",
+        "checkpoint.json": "DONE",
+        "architecture-map.md": "DELEGATED (arch-auditor)",
+        "ownership-matrix.md": "DELEGATED (ownership-auditor)",
+        "slop-inventory.md": "DELEGATED (slop-hunter)",
+        "issue-matrix.md": "DELEGATED (issue-classifier)"
+      },
+      "exitGate": "All six deliverables exist with real evidence; no large refactor started before them."
+    },
+    {
+      "id": "Phase 1",
+      "title": "Core architecture and high-priority defects (V001-01,02,03,04,07,08)",
+      "status": "PENDING",
+      "notes": "V001-01/02/07/08 verified implemented in source at this HEAD; they need re-verification against THIS tree, not re-implementation."
+    },
+    {
+      "id": "Phase 2",
+      "title": "Voice and interaction closure (V001-05, orthogonal states, recovery)",
+      "status": "PENDING",
+      "notes": "V001-05 echo/short-reply logic is present and unit-tested (ECHO_MIN_CHARS=6 admits 你好/我在/想聊什么/是/否). Needs re-run plus human acoustic acceptance."
+    },
+    {
+      "id": "Phase 3",
+      "title": "Desktop and system integration",
+      "status": "PENDING"
+    },
+    {
+      "id": "Phase 4",
+      "title": "Tests and Slop closure",
+      "status": "PENDING"
+    },
+    {
+      "id": "Phase 5",
+      "title": "Source freeze and artifact build",
+      "status": "PENDING",
+      "blockers": ["Needs a clean committed checkout; build-macos.sh refuses a dirty tree."]
+    },
+    {
+      "id": "Phase 6",
+      "title": "Final acceptance",
+      "status": "PENDING",
+      "blockers": [
+        "E layer can run here.",
+        "U layer is BLOCKED-EXTERNAL: real provider key, real microphone, human voice, TCC grants, real personal Hindsight data belong to the human user."
+      ]
+    },
+    {
+      "id": "Phase 7",
+      "title": "Delivery and 0.0.1 freeze",
+      "status": "PENDING"
+    }
+  ],
+  "workRounds": [
+    {
+      "round": 1,
+      "at": "2026-11-02T19:20:00+08:00",
+      "done": [
+        "Established real repo state: control clone with an empty main worktree, three populated worktrees, remote main force-updated to a public-cleanup history.",
+        "Created protective bundle of every local branch and tag and verified it.",
+        "Created isolated worktree /Users/zhengzhi/Documents/projects/dsh-bot-final on work/0.0.1-release from origin/work/0.0.1-closure-final (7bb579554f).",
+        "Installed the pinned pnpm workspace (12.3 s from store).",
+        "Cloned the Python voice/memory venvs and voice/memory dist with APFS copy-on-write; verified python 3.12.13.",
+        "Ran the voice worker Python suite: 105 tests OK.",
+        "Confirmed V001-01 diagnostics classification and V001-02 explicit direct-connect are implemented at this HEAD.",
+        "Confirmed the product version has three hardcoded production sites and no single runtime source of truth.",
+        "Captured baseline.json."
+      ],
+      "coordination": [
+        "4 auditors running in parallel on disjoint report files under review/0.0.1-final/.",
+        "Baseline build running in the background."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "Base the release work on origin/work/0.0.1-closure-final (7bb579554f), not on local work/0.0.1-closure-final (5d8acc678e).",
+      "reason": "The remote branch was force-updated on 2026-11-02 to the public-cleanup history and equals origin/main. Source behaviour is identical (20 path-string redactions only); the difference is archived evidence. Building on the public baseline keeps the delivered product consistent with the published repository.",
+      "reversible": true,
+      "verification": "git diff --stat 5d8acc678e 7bb579554f shows only redactions and evidence archival."
+    },
+    {
+      "id": "D2",
+      "decision": "Work in a new worktree instead of the user's existing worktrees.",
+      "reason": "The task book requires an independent worktree that protects existing work. The control worktree is a preexisting empty checkout with 16647 staged deletions and was left untouched.",
+      "reversible": true
+    },
+    {
+      "id": "D3",
+      "decision": "Reuse build caches by APFS copy-on-write clone rather than rebuilding or symlinking.",
+      "reason": "14.6 GiB free versus ~5.8 GiB incremental build need; a symlink would let one worktree mutate the other's cache. CoW clones are independent and free.",
+      "reversible": true
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "status": "BLOCKED-EXTERNAL",
+      "item": "Real provider key, real microphone, human voice acceptance, TCC grants, real personal Hindsight data",
+      "owner": "human user",
+      "action": "Complete everything else first, then hand over a concrete acceptance checklist bound to the final DMG SHA-256."
+    }
+  ],
+  "nextActions": [
+    "Collect and review the four audit reports; write the short Phase 0 audit report.",
+    "Decide and implement the single-source version identity fix, then bump the product to 0.0.1.",
+    "Apply evidence-backed Slop removals from the inventory (only those with two independent proofs).",
+    "Run the full unified verification against this tree.",
+    "Freeze source, build the DMG, run native acceptance on that exact DMG, and record its SHA-256.",
+    "Write the final acceptance checklist, CURRENT-STATUS update, and delivery bundle."
+  ]
+}
