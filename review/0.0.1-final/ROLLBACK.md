@@ -7,7 +7,7 @@
 | 对象 | 位置 | 大小 | 说明 |
 |---|---|---|---|
 | 本轮开工前的全部本地分支与 tag | `~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/pre-work-all-branches.bundle`，SHA-256 `66775e07…` | 59 MB | `git bundle verify` 通过，8 个 ref |
-| 本轮最终全部 refs | `~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-final-all-refs.bundle` | 59 MB | 收尾时重新生成并校验 SHA-256 |
+| 本轮最终全部 refs | `~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-stable-all-refs.bundle` | 约 56 MiB | 收尾时在最终 HEAD 生成，`git bundle verify` 通过（complete history）；确切字节数与 SHA-256 记录在同目录 `0.0.1-stable-all-refs.bundle.sha256` 与 `FINAL-CLOSURE-IDENTITY.txt`（bundle 无法包含自身摘要，故摘要不写进提交） |
 | 真实用户数据（UAT 前） | `~/Documents/projects/dsh-bot-backups/uat-real-20261102T210818/dsh-bot` | 476 MiB | `ditto` 整目录，含 `dsh-home/memory`、profiles、凭据文件与权限 |
 | 真实 `config.json` 原始字节 | 同上备份内 + `/tmp/real-config-original.json` | 1,133 B | UAT 期间只临时改 `app.autoStart`，已按原字节还原 |
 | DMG 交付副本（最终） | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/` | 702,295,947 B | SHA-256 `a97fb231…`，源码 = 构建 = `42052107` |
@@ -18,19 +18,35 @@
 
 ```bash
 cd ~/Documents/projects/dsh-bot-final
-git log --oneline -5           # 36199bda / 95d9c50e / 884fdb12 / fdc62aeb / 7bb579554f
-git diff 7bb579554f..HEAD      # 本轮全部改动
+git log --oneline 7bb579554f..HEAD   # 本轮全部提交；HEAD 是 work/0.0.1-release 的收尾提交
+git diff --stat 7bb579554f..HEAD      # 本轮全部改动（只有两个提交改生产源码）
 git reset --hard 7bb579554f    # 只回滚到本轮起点（会丢弃工作树改动，确认后再执行）
 ```
 
 或从 bundle 恢复：
 
 ```bash
-git bundle verify ~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-final-all-refs.bundle
-git fetch ~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-final-all-refs.bundle 'refs/heads/*:refs/remotes/restore/*'
+git bundle verify ~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-stable-all-refs.bundle
+git fetch ~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-stable-all-refs.bundle 'refs/heads/*:refs/remotes/restore/*'
 ```
 
-本轮提交是独立可回滚的：`fdc62aeb`（工程与安全修复 + 版本冻结）、`884fdb12`（Phase 0 审计报告）、`95d9c50e`（验收脚本版本断言）、`36199bda`（状态与交付文档）。逐个 `git revert` 即可，且都不触碰远端。
+本轮提交按主题独立可回滚，逐个 `git revert` 即可，且都不触碰远端：
+
+| 提交 | 内容 | 类别 |
+|---|---|---|
+| `fdc62aeb20` | 工程与安全修复 + 版本冻结 0.0.1 | 源码 |
+| `884fdb12cd` | Phase 0 审计报告 | 文档 |
+| `95d9c50e8d` | 验收脚本改为比对声明版本 | 工具 |
+| `36199bda6e` | 状态与交付文档 | 文档 |
+| `876d044695` | 审批决策矩阵测试 | 测试 |
+| `5d02330445` | 审批审计 / 产物身份 / 真实 UAT 记录 | 文档 |
+| `c36cc316f9` | 修正产物差异与实测计数 | 文档 |
+| `078d0ba7d0` | D-02 修复（onboarding 期间显示阻塞审批）+ 退役 ask-once 定时窗口 | 源码 |
+| `42052107cc` | D-02 / ask-once / 记忆清理的证据文档（即构建提交） | 文档 |
+| `f808f3a502` | 重建候选与验收记录 | 文档 |
+| `0c5828cd0f` / 收尾提交 | 构建后文档差异、交付与回滚定稿、checkpoint | 文档 |
+
+注意：只有 `fdc62aeb20` 与 `078d0ba7d0` 改生产源码；其余均为文档/测试/工具。产物绑定 `42052107`，其后的提交不进入产物。
 
 ## 3. 应用回滚
 

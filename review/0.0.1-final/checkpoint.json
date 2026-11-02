@@ -1,7 +1,7 @@
 {
   "schema": "dsh-bot/0.0.1-final/checkpoint@1",
   "objective": "Take dsh-bot from 0.0.1-beta2 development candidate to a complete, stable, architecture-clean 0.0.1 product, with evidence and a macOS candidate bound to the frozen source.",
-  "currentPhase": "Phase G complete: fixes rebuilt into a new candidate, re-accepted, re-gated; RESULT B (human UAT outstanding)",
+  "currentPhase": "Phase G complete + delivery: final candidate re-accepted and re-gated, all-refs bundle regenerated and verified; RESULT B (human UAT outstanding)",
   "phases": [
     {
       "id": "Phase 0",
@@ -42,7 +42,7 @@
     {
       "id": "Phase 5",
       "title": "Source freeze and artifact build",
-      "status": "DONE (candidate 884fdb12 built and delivered)",
+      "status": "DONE (candidate 42052107 built, accepted and delivered; 884fdb12 retained for rollback)",
       "blockers": [
         "Needs a clean committed checkout; build-macos.sh refuses a dirty tree."
       ]
@@ -59,7 +59,7 @@
     {
       "id": "Phase 7",
       "title": "Delivery and 0.0.1 freeze",
-      "status": "IN_PROGRESS (bundle + handover)"
+      "status": "DONE (bundle regenerated and verified; handover written)"
     }
   ],
   "workRounds": [
@@ -129,7 +129,16 @@
         "Deleted the authorised Hindsight test fact by exact id (73 -> 72 records, verified).",
         "Rebuilt the candidate (first build was correctly rejected for a dirty tree caused by concurrent doc writes), re-ran acceptance (base 15/15, B2 9/9), stability (3/3) and gates (18/18) on the same DMG.",
         "Diagnosed the acceptance failure as a macOS Documents TCC prompt caused by the harness user-data path, and re-ran from a worktree outside Documents.",
-        "Packaging security scan: no credentials/private data; recorded two P3 hygiene items."
+        "Packaging security scan: no credentials/private data; recorded two P3 hygiene items.",
+        "Regenerated the all-refs bundle at the final HEAD, verified its completeness and recorded its SHA-256 alongside; removed the temporary acceptance worktree."
+      ],
+      "decisions": [
+        {
+          "id": "D7",
+          "decision": "Treat the post-build documentation commits as outside the artifact.",
+          "reason": "git diff --name-only 42052107 HEAD lists only review/ and product/CURRENT-STATUS.md, so the delivered DMG still corresponds exactly to its build commit.",
+          "reversible": true
+        }
       ]
     }
   ],
@@ -152,6 +161,12 @@
       "decision": "Reuse build caches by APFS copy-on-write clone rather than rebuilding or symlinking.",
       "reason": "14.6 GiB free versus ~5.8 GiB incremental build need; a symlink would let one worktree mutate the other's cache. CoW clones are independent and free.",
       "reversible": true
+    },
+    {
+      "id": "D8",
+      "decision": "Regenerate the all-refs bundle once, at the final documentation HEAD, rather than after every commit.",
+      "reason": "A bundle cannot contain its own SHA-256; recording the digest next to the bundle keeps the archive verifiable without a self-referential commit.",
+      "reversible": true
     }
   ],
   "blockers": [
@@ -164,9 +179,9 @@
     }
   ],
   "nextActions": [
-    "User completes the human UAT list (voice ten rounds, TCC, physical desktop, 30 minutes, fault injection) and returns results.",
-    "User decides whether to delete the labelled test fact from the personal Hindsight library.",
-    "Only after UAT passes: consider RESULT A and any release metadata work."
+    "User completes the human UAT checklist bound to DMG SHA-256 a97fb231… (voice ten rounds, TCC, physical desktop, 30 minutes, fault injection, always-allow two-step confirm and revoke).",
+    "User reports results; a failed item reopens only that item, not the whole cycle.",
+    "Only after the human UAT passes: consider RESULT A and any release metadata work (Developer ID, notarisation, update feed)."
   ],
   "finalState": {
     "finalHead": "42052107ccf78513d904e09be6e61d79b5518abb",
@@ -197,6 +212,23 @@
       "physicalDesktop": "BLOCKED-EXTERNAL",
       "thirtyMinuteUse": "NOT-TESTED"
     },
-    "decision": "RESULT B: 0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE"
+    "decision": "RESULT B: 0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE",
+    "finalDocsHead": "tip of work/0.0.1-release (exact commit in FINAL-CLOSURE-IDENTITY.txt; a commit cannot record its own hash)",
+    "postBuildDelta": {
+      "commits": [
+        "42052107cc (build commit)",
+        "f808f3a502",
+        "0c5828cd0f",
+        "final delivery/rollback/checkpoint commit"
+      ],
+      "paths": "review/0.0.1-final/*, product/CURRENT-STATUS.md only",
+      "productionPathsTouched": false
+    },
+    "bundle": {
+      "path": "~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-stable-all-refs.bundle",
+      "bytes": 60000615,
+      "sha256RecordedAt": "0.0.1-stable-all-refs.bundle.sha256 and FINAL-CLOSURE-IDENTITY.txt in the same directory",
+      "verify": "git bundle verify: complete history, 13 refs"
+    }
   }
 }

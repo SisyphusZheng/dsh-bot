@@ -6,12 +6,14 @@
 
 | 检查 | 结果 | 证据位置 |
 |---|---|---|
-| 统一本地入口 | `verify-local.sh` exit 0：Node 401/401、Vitest 607 passed + 2 显式 skip、Python 105/105、typecheck 5/5、build 9/9 | `.mvv-build/evidence/verify-local.log` |
-| 生产构建与打包 | `build-macos.sh` exit 0，`PASS packaged source identity: 884fdb12…` | `.mvv-build/evidence/build-macos.log`、`macos-build.json` |
-| 原生 15 阶段验收 | base `15/15 PASS`（含 LaunchServices 首启、Bridge、Web boot 与同会话导航、Memory 写入/跨会话/重启召回、两次 shutdown、descriptor 清理） | `.mvv-build/acceptance-0.0.1-884fdb12/base-RESULTS.json` |
-| B2 原生检查 | 8 PASS + 1 `BLOCKED-ENVIRONMENT`（C5 仅 GUI 对话框无法程序化读取） | `native/B2-NATIVE-RESULTS.json` |
-| 三轮稳定性 | 3/3 轮 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA | `native/stability/summary.json` |
-| 自动化门禁 | `18/18 PASS, 0 FAIL`，`artifactVerified=true`；边界 16 环境 / 8 外部 / 1 延期 | `gate-map.json` |
+| 统一本地入口 | `verify-local.sh` exit 0：Node 409/409、Vitest 611 passed + 2 显式 skip、Python 105/105、typecheck 5/5、build 9/9、dev-doctor PASS | `.mvv-build/evidence/verify-local.log` |
+| 生产构建与打包 | `build-macos.sh` exit 0，`PASS packaged source identity: 42052107…`，`dshBuildDirty=false` | `.mvv-build/evidence/build-macos.log`、`macos-build.json` |
+| 原生 15 阶段验收 | base `15/15 PASS`（含 LaunchServices 首启、Bridge、Web boot 与同会话导航、Memory 写入/跨会话/重启召回、两次 shutdown、descriptor 清理） | `.mvv-build/acceptance-final/base-RESULTS.json` |
+| B2 原生检查 | `9/9 PASS`（C5 由人工路径覆盖，本轮已 PASS，不再记为环境阻塞） | `.mvv-build/acceptance-final/B2-NATIVE-RESULTS.json` |
+| 三轮稳定性 | 3/3 轮 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA | `.mvv-build/acceptance-final/stability-summary.json` |
+| 自动化门禁 | `18/18 PASS, 0 FAIL`，`artifactVerified=true`；边界 16 环境 / 8 外部 / 1 延期 | `.mvv-build/acceptance-final/gate-map.json` |
+| D-02 修复 | onboarding 期间阻塞型审批不再被 `working()` 吞掉；`bubble-visibility.spec.ts` 4 项（含回归） | `apps/desktop/tests/bubble-visibility.spec.ts` |
+| ask-once 治理 | 定时窗口授权 fail-closed 退役：设置页禁用并说明、决策层不再放行、仅保留精确匹配 grant；`approval-security.test.mjs` 6 项 | `nisse/packages/host-integration/tests/approval-security.test.mjs` |
 | 签名范围 | `codesign` 660 native files PASS；Gatekeeper 首开 `BLOCKED-EXTERNAL`（未公证，符合预期） | `native-signatures.json` |
 
 ## 2. 未完成项（如实分类）
@@ -21,7 +23,7 @@
 1. **真实 Provider**：LLM 已用用户配置的真实 Provider 完成 6 轮实测（PASS，见 [UAT-APPROVAL.md](UAT-APPROVAL.md)）；DashScope **语音** Key 未做真实链路（真人语音项仍阻塞）。
 2. **真人语音十轮**：外放回声、蓝牙耳机、连续十轮、抢话、TTS 播放中打断、录音取消、网络中断恢复、欢迎语回采——需要真人与真麦克风。
 3. **TCC 授权**：麦克风、辅助功能、屏幕录制由系统设置授予；C5 的 GUI 诊断对话框在无头环境不可读。
-4. **真实个人 Hindsight 库**：已在完整备份（476 MiB）后于真实库完成写入 → 退出 → 重启 → 新会话召回（PASS，见 [UAT-HINDSIGHT.md](UAT-HINDSIGHT.md)）；库内保留一条标注清楚的测试事实，清理需另行授权。
+4. **真实个人 Hindsight 库**：已在完整备份（476 MiB）后于真实库完成写入 → 退出 → 重启 → 新会话召回（PASS）；随后依你的明确授权删除唯一一条精确匹配的测试事实 `蓝色鲸鱼-884fdb12`（`deleted=1, remaining=0`，库总量 73 → 72，复搜 0 命中，配置字节级还原），见 [UAT-HINDSIGHT.md](UAT-HINDSIGHT.md) 与 [HINDSIGHT-CLEANUP.md](HINDSIGHT-CLEANUP.md)。
 5. **物理交互**：鼠标穿透、Spaces、多显示器（本机单屏，C4 已用 HID 拖动覆盖边缘几何）。
 
 ### 2.2 BLOCKED-ENVIRONMENT：本机环境限制
@@ -35,7 +37,8 @@
 - Developer ID 签名、公证、正式更新源（R 层，计划 0.1.0）。
 - `verify-translation-pairing` 的 10 篇 zh-only 文档英文对。
 - `verify-repository-references` 的策略适配（状态索引要求记录提交身份，与上游规则冲突）。
-- 审批所有权 P0（气泡双写者、`/approval` fallback 绕过 revision 校验、"始终允许"仅 legacy 端点）、TTS 播报双状态机：登记 0.0.2 第一优先。
+- 审批与 TTS 的所有权整改（0.0.2 第一优先，均有 P2 级证据）：审批气泡双写者治理、legacy grant 端点与 v2 决议路径统一（`confirmExact` 目前只由客户端断言）、"始终允许"两步确认与撤销的产品面收口、TTS 播报双状态机。
+- 打包瘦身与白名单：`host-integration/tests`（约 296 KB）与 `src`/`README*` 仍随包发布；5 处构建机绝对路径残留在客户端 bundle 注释（P3）。
 - `nisse/packages/host-integration/lib/` 源码位于被忽略目录的布局整改。
 
 ## 3. 真人验收清单（按顺序执行，全部针对上面同一个 DMG）
