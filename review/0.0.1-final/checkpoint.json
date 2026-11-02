@@ -163,7 +163,7 @@
     "dmgSha256": "127551d1982d70a9640cc921e559b23a873984a16376a2943a4b76c70c0fc015",
     "dmgBytes": 702248231,
     "appAsarSha256": "cb4a458120ea76976afc3cc009fbbe81db602c66aedd936da94887295dc28395",
-    "verifyLocal": "exit 0 (Node 401/401, Vitest 607 passed + 2 explicit skips, Python 105/105, typecheck 5/5, build 9/9)",
+    "verifyLocal": "exit 0 after adding the security matrix (Node 407/407, Vitest 607 passed + 2 explicit skips, Python 105/105, typecheck 5/5, build 9/9)",
     "buildMacos": "exit 0, packaged source identity PASS",
     "nativeBase": "15/15 PASS",
     "nativeB2": "8 PASS + 1 BLOCKED-ENVIRONMENT",
@@ -173,6 +173,19 @@
       "E": "PASS",
       "U": "BLOCKED-EXTERNAL",
       "R": "NOT-STARTED"
-    }
+    },
+    "approvalAudit": "no P0; P1/P2 findings registered for 0.0.2; 6-case executable security matrix",
+    "uat": {
+      "realProvider": "PASS (6 turns)",
+      "toolExecution": "PASS",
+      "approvalAllow": "PASS with side effect",
+      "approvalReject": "PASS without side effect",
+      "realPersonalHindsight": "PASS (write/restart/new-session recall)",
+      "humanVoice": "BLOCKED-EXTERNAL",
+      "tcc": "BLOCKED-EXTERNAL",
+      "physicalDesktop": "BLOCKED-EXTERNAL",
+      "thirtyMinuteUse": "NOT-TESTED"
+    },
+    "decision": "RESULT B: 0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE"
   }
 }

@@ -37,7 +37,7 @@
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| `bash product/tools/verify-local.sh` | **exit 0** | Node `401/401`；Vitest `607 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS；26 条 PASS 记录。日志 `.mvv-build/evidence/verify-local.log` |
+| `bash product/tools/verify-local.sh` | **exit 0** | Node `407/407`（含新增审批安全矩阵 6 项）；Vitest `607 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS。日志 `.mvv-build/evidence/verify-local.log` |
 | `bash product/tools/build-macos.sh` | **exit 0** | 构建内 Node `401/401`、Python `105/105`、Vitest `8/8`、门禁 `9/9`；`PASS packaged source identity`；日志 `.mvv-build/evidence/build-macos.log` |
 | `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native `8 PASS + 1 BLOCKED-ENVIRONMENT`（C5 仅 GUI 对话框不可程序化读取）。证据 `.mvv-build/acceptance-0.0.1-884fdb12/` |
 | `node product/tools/stability-beta2.mjs --rounds 3` | **PASS** | 3/3 轮，`firstAttemptSuccesses=3`，同一 DMG SHA。`native/stability/summary.json` |

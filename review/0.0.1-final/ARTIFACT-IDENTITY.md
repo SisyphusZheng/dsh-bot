@@ -32,14 +32,18 @@
 
 ## 3. 最终 HEAD 与构建源码的差异（逐条核对）
 
-`884fdb12` 之后只有两个提交：
+`884fdb12` 之后有四个提交（都在构建之后追加）：
 
 | 提交 | 内容 | 是否进入产物 |
 |---|---|---|
-| `95d9c50e8d` | `product/tools/accept-native-beta2.mjs`，1 file changed, +4/−1：把验收脚本里写死的 `0.0.1-beta2` 断言改为比对 `product/versions.json` | **否**。该文件只被验收脚本引用，不在 electron-builder 输入、不在 `check-built-resources.mjs` 清单、不在 `app.asar` 内 |
-| `36199bda6e` | `product/CURRENT-STATUS.md`、`docs/roadmap/0.0.1.zh.md`、`review/0.0.1-final/*`（文档与证据） | **否**。仓库内文档与验收记录，不打包 |
+| `95d9c50e8d` | `product/tools/accept-native-beta2.mjs`，1 file changed, +4/−1：把验收脚本写死的 `0.0.1-beta2` 断言改为比对 `product/versions.json` | **否**。只被验收脚本引用，不在 electron-builder 输入、不在 `app.asar` 内 |
+| `36199bda6e` | `product/CURRENT-STATUS.md`、`docs/roadmap/0.0.1.zh.md`、`review/0.0.1-final/*` | **否**。挂载 DMG 核对：`Contents/Resources` 下没有 `review/`、`docs/`、`product/` |
+| `876d044695` | 新增 `nisse/packages/host-integration/tests/approval-security.test.mjs`（安全矩阵测试） | **字节层面会进入产物**：该包的 `tests/` 目录被整包复制到 `Contents/Resources/host-integration/tests/`（已从 DMG 挂载确认）。但它是**惰性字节**：`package.json` 的 `main`/`exports` 只指向 `lib/`，`cordis.patch.yml` 按插件名装载 `lib/index.js`，运行时不会加载 `tests/`。**运行时行为与资源不变，产物字节会多一个未被引用的测试文件** |
+| `5d02330445` | 本轮审计与 UAT 文档 | **否**。同上，文档不入包 |
 
-结论：**生产代码、打包输入、运行时行为与资源在 `884fdb12` 与 `36199bda` 之间没有差异**，因此 DMG 字节仍对应当前源码语义。
+结论：**生产代码与运行时行为在 `884fdb12` 与当前 HEAD 之间没有差异**；唯一字节层面的差异是新增的测试文件（不被运行时加载）。两个文件（验收脚本、测试）与全部文档都不改变应用行为。
+
+同时记录一个既有打包问题：`host-integration/tests/`、`src/`、`tsdown.config.ts`、`README*` 被打进了 `Contents/Resources/host-integration/`，属打包 slop（应用不需要这些文件）。修复它会改变打包输入，因此**必须与一次重构建一起做**，登记 0.0.2，不在本轮引入新的产物身份。
 
 ## 4. 是否需要重建
 
