@@ -167,6 +167,12 @@
       "decision": "Regenerate the all-refs bundle once, at the final documentation HEAD, rather than after every commit.",
       "reason": "A bundle cannot contain its own SHA-256; recording the digest next to the bundle keeps the archive verifiable without a self-referential commit.",
       "reversible": true
+    },
+    {
+      "id": "D9",
+      "decision": "Record the user's confirmation of RESULT B and of the human-UAT plan without reopening the development cycle.",
+      "reason": "The user accepted the final decision; the remaining RESULT A gate is human-only acceptance on the same DMG, which the agent cannot fabricate or substitute with test counts.",
+      "reversible": true
     }
   ],
   "blockers": [
@@ -229,6 +235,7 @@
       "bytes": 60000615,
       "sha256RecordedAt": "0.0.1-stable-all-refs.bundle.sha256 and FINAL-CLOSURE-IDENTITY.txt in the same directory",
       "verify": "git bundle verify: complete history, 13 refs"
-    }
+    },
+    "userAcknowledgment": "2026-11-02: user accepted RESULT B and the section 4 human-UAT plan; no release push, tag or PR requested."
   }
 }
