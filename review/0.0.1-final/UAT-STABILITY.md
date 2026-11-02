@@ -36,3 +36,14 @@
 ## 4. 结论
 
 "同一 DMG 三轮独立安装/启动/退出 + 首次尝试成功"这一门禁（B2-G18）成立，且本轮真实 Provider 使用期间没有出现新的稳定性问题。但"连续 30 分钟 + 故障注入"仍未做，稳定性结论不能外推为长期稳定。
+
+
+## 5. 最终候选（42052107）三轮复验
+
+修复后重建的产物（SHA `a97fb231…`）重新跑了三轮独立安装/启动/退出：
+
+- `status=PASS`、`rounds=3`、`firstAttemptSuccesses=3`、同一 DMG SHA；
+- 每轮独立 user-data/DSH_HOME，含 Memory 持久化重启检查（写入 → 退出 → 重启 → 语义召回）；
+- 运行位置：`/tmp/dsh-accept-wt/.mvv-build/acceptance-final/native/stability`（避免 Documents TCC 提示）。
+
+旧候选 `884fdb12` 的三轮结果保留在 `attempt` 历史中，不作为本产物的证据。

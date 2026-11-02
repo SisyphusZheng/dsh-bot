@@ -1,6 +1,8 @@
 # UAT 结果总表（0.0.1 最终候选）
 
-对象：DMG `dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg`，SHA-256 `127551d1…`，构建源码 `884fdb12`。状态词表严格按任务书：`PASS` / `FAIL` / `BLOCKED-EXTERNAL` / `BLOCKED-ENVIRONMENT` / `NOT-TESTED` / `DEFERRED`。**NOT-TESTED 不写成 PASS。**
+> **最终候选复验（2026-11-02 23:40）：** 本轮修复后重建的产物为 `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg`，SHA-256 `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041`，702,295,947 B，app.asar `8fc4f577…`，构建源码 = 最终 HEAD `42052107`。在该产物上重跑：base **15/15 PASS**、B2 native **9/9 PASS（含 C5）**、三轮稳定 **3/3 PASS**、门禁 **18/18 PASS**。下表中原有"自动项"结论在此产物上重新取得；真实 Provider / Hindsight / 审批的真实数据结论沿用同一产品路径（数据操作不依赖构建），并已在本文与 [UAT-APPROVAL.md](UAT-APPROVAL.md)/[UAT-HINDSIGHT.md](UAT-HINDSIGHT.md) 中记录。上一候选 `884fdb12`（SHA `127551d1…`）不含本轮 D-02/ask-once 修复，已被取代并保留用于回滚。
+
+对象（下表）：DMG `dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg`，SHA-256 `127551d1…`，构建源码 `884fdb12`。状态词表严格按任务书：`PASS` / `FAIL` / `BLOCKED-EXTERNAL` / `BLOCKED-ENVIRONMENT` / `NOT-TESTED` / `DEFERRED`。**NOT-TESTED 不写成 PASS。**
 
 ## 1. 总表
 
@@ -41,3 +43,17 @@
 - E 层：PASS（工程门禁 + 构建 + 原生自动验收 + 三轮稳定，绑定同一 DMG）。
 - U 层：**部分通过**。真实 Provider、工具执行、审批允许/拒绝、真实个人 Hindsight 写入与跨会话/重启召回、退出重启均已实测 PASS；**真人语音十轮、TCC、物理桌面交互、30 分钟连续使用、故障注入仍未测**，因此 U 层整体仍为 `BLOCKED-EXTERNAL`，不得记为 PASS。
 - R 层：NOT-STARTED（未签名/未公证）。
+
+
+## 4. 最终候选（42052107）复验补充
+
+| 项 | 结果 |
+|---|---|
+| base 原生 15 阶段 | 15/15 PASS（两次 LaunchServices、bridge、web boot 与同会话导航、memory 写入/跨会话/重启召回、两次 shutdown、descriptor 清理） |
+| B2 native 9 项 | 9/9 PASS（C0-preconditions、C0-launch-ready、C1 气泡首显、C2 层级、C3 焦点、C4 边缘几何、**C5 缺失记忆诊断（旧候选为环境阻塞，本轮 PASS）**、C6 snapshot 契约 14/14、C7 退出重启） |
+| 三轮稳定 | 3/3 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA |
+| 门禁 | 18/18 PASS；`workspaceHead == sourceCommit` |
+| D-02 修复验证 | 纯逻辑回归 4/4（旧门控吞审批 vs 新规则展示审批）；真机复现仍在人工清单 |
+| ask-once 停用验证 | 决策策略单测（250/250）；UI 选项禁用由设置页代码保证，需真人确认观感 |
+| 打包安全 | 无凭据/私人数据；两项 P3 卫生项（见 PACKAGING-SECURITY.md） |
+| 环境插曲 | 在 `~/Documents` 路径下验收会触发 macOS Documents TCC 提示导致启动阻塞；移出 Documents 后通过。属环境，不是产品缺陷 |

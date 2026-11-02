@@ -10,7 +10,8 @@
 | 本轮最终全部 refs | `~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-final-all-refs.bundle` | 59 MB | 收尾时重新生成并校验 SHA-256 |
 | 真实用户数据（UAT 前） | `~/Documents/projects/dsh-bot-backups/uat-real-20261102T210818/dsh-bot` | 476 MiB | `ditto` 整目录，含 `dsh-home/memory`、profiles、凭据文件与权限 |
 | 真实 `config.json` 原始字节 | 同上备份内 + `/tmp/real-config-original.json` | 1,133 B | UAT 期间只临时改 `app.autoStart`，已按原字节还原 |
-| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-final-884fdb12/` | 702,248,231 B | SHA-256 `127551d1…`，本轮未覆盖 |
+| DMG 交付副本（最终） | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/` | 702,295,947 B | SHA-256 `a97fb231…`，源码 = 构建 = `42052107` |
+| DMG 交付副本（上一候选，回滚用） | `~/Documents/projects/dsh-bot-candidates/0.0.1-final-884fdb12/` | 702,248,231 B | SHA-256 `127551d1…`，不含本轮修复 |
 | 旧安装 `/Applications/dsh-bot.app` | 原地保留 | — | 版本 `0.0.1-beta`，未覆盖 |
 
 ## 2. 代码回滚
@@ -58,3 +59,10 @@ git fetch ~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-final-
 2. 授权我用产品路径 `POST /bot/memory/forget` 定向删除。
 
 不清理不影响功能：该事实只在被问及该暗号时可能被召回。
+
+
+## 6. 最终候选（42052107）追加说明
+
+- 产物重建后，旧候选 `884fdb12` 仍完整保留（DMG + 证据），可作为回滚目标。
+- 回滚到旧候选不需要恢复代码：直接使用旧 DMG；源码层面可用 `git checkout 884fdb12` 或从 Bundle 恢复。
+- 本轮唯一的数据侧变更是按用户授权删除真实 Hindsight 中的一条测试事实（可从前置备份恢复，见 HINDSIGHT-CLEANUP.md）。

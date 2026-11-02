@@ -72,3 +72,15 @@
 | 蓝牙耳机 | 设备未连接 → BLOCKED-EXTERNAL |
 | 多显示器 | 单屏 → BLOCKED-ENVIRONMENT |
 | 物理鼠标穿透、Spaces | 需真人物理操作 → BLOCKED-EXTERNAL |
+
+
+## 8. 最终候选复验的环境补充（42052107）
+
+| 项 | 值 |
+|---|---|
+| 最终 DMG | `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg`，SHA-256 `a97fb231…`，702,295,947 B |
+| app.asar | `8fc4f577…` |
+| 构建/最终 HEAD | `42052107ccf78513d904e09be6e61d79b5518abb`（相同） |
+| 验收运行位置 | `/tmp/dsh-accept-wt`（同一提交的独立 worktree） |
+| 为什么不在仓库目录跑 | 新 ad-hoc 签名触发 macOS "访问文稿文件夹" TCC 提示；user-data 位于 `~/Documents` 下时应用启动被该提示阻塞。移出 Documents 后 3 秒出现 bridge |
+| 结论 | 环境/路径问题，不是产品缺陷；日常使用把 user-data 放在 Documents 外，或首次提示点"允许" |

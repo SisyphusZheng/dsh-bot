@@ -37,3 +37,10 @@
 ## 4. 结论
 
 自动可测的桌面集成全部 PASS，且与本轮真实 Provider/记忆验收使用同一 DMG。物理交互与 TCC 仍需用户在本机完成，未用自动化替代。
+
+
+## 5. 最终候选（42052107）复验
+
+同一 DMG（`a97fb231…`）上重跑 B2 native，**9/9 PASS**，其中 C5（缺少 Memory 时的显式诊断）从旧候选的 `BLOCKED-ENVIRONMENT` 变为 **PASS**：本轮捕获到 `/memory/i`、`/hindsight/i`、`/missing/i` 关键词且 `claimedReady=false`。
+
+其余自动项（C1 气泡首显、C2 层级、C3 焦点不抢、C4 边缘几何、C6 契约 14/14、C7 退出重启）保持 PASS。物理交互与 TCC 仍为人工项，未用自动化替代。

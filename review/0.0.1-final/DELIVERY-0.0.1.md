@@ -1,6 +1,6 @@
 # dsh-bot 0.0.1 交付与验收交接
 
-候选身份：源码 `884fdb12cda0e930a2a43ca4953322710d76c6a0`，DMG `dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg`，SHA-256 `127551d1982d70a9640cc921e559b23a873984a16376a2943a4b76c70c0fc015`，702,248,231 B，`app.asar` SHA-256 `cb4a458120ea76976afc3cc009fbbe81db602c66aedd936da94887295dc28395`。当前事实入口是 [product/CURRENT-STATUS.md](../../product/CURRENT-STATUS.md) §0。
+候选身份（最终）：源码 = 构建 = HEAD `42052107ccf78513d904e09be6e61d79b5518abb`，DMG `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg`，SHA-256 `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041`，702,295,947 B，`app.asar` SHA-256 `8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef`。上一候选 `884fdb12`（`127551d1…`）保留回滚，不含本轮 D-02/ask-once 修复。当前事实入口是 [product/CURRENT-STATUS.md](../../product/CURRENT-STATUS.md) §0。
 
 ## 1. 已完成并通过验证（E 层）
 

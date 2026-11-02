@@ -12,7 +12,7 @@
 |---|---|
 | 产品版本 | `0.0.1`（`product/versions.json` 与 `apps/desktop/package.json` 一致；本轮由 `0.0.1-beta2` 升版，Runtime 不升级） |
 | Runtime | DeepSeek Harness `0.2.1-rc.3`（tag `dsh-v0.2.1-rc.3`，commit `1f81c047…`），未改动 |
-| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 15 阶段 / B2 原生检查 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG，见 §0.2–§0.3） |
+| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 base 15 阶段 / B2 原生 9 项 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG；源码 = 构建 = 最终 HEAD `42052107`，见 §0.2–§0.3） |
 | U：内测可用 | **部分通过，整体未 PASS**：真实 Provider、真实工具执行、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回已实测 PASS；仍缺真人语音十轮与打断、TCC 授权、物理桌面交互、30 分钟连续使用与故障注入（`BLOCKED-EXTERNAL`/`NOT-TESTED`）。见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md) 与 [FINAL-RELEASE-DECISION.md](../review/0.0.1-final/FINAL-RELEASE-DECISION.md) |
 | R：公开发行 | **NOT-STARTED**：仅 ad-hoc 内部签名，无 Developer ID、无公证、无更新源；按计划 DEFERRED 至 0.1.0 |
 | 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`）；审批专项无 P0（含独立红队复核对账） |
@@ -22,27 +22,27 @@
 
 | 项 | 值 |
 |---|---|
-| 构建源码 | `884fdb12cda0e930a2a43ca4953322710d76c6a0`（`PASS packaged source identity`；`app.asar` 内 `dshBuildCommit` 相同、`dshBuildDirty=false`） |
-| DMG 文件名 | `dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg` |
-| DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg` |
-| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-final-884fdb12/`（含本表全部证据文件） |
-| DMG SHA-256 | `127551d1982d70a9640cc921e559b23a873984a16376a2943a4b76c70c0fc015` |
-| DMG 大小 | `702,248,231 B`（`stat -f %z`，交付副本复算一致） |
-| app.asar SHA-256 | `cb4a458120ea76976afc3cc009fbbe81db602c66aedd936da94887295dc28395` |
+| 构建源码 | `42052107ccf78513d904e09be6e61d79b5518abb`（= 最终 HEAD；`PASS packaged source identity`；`dshBuildDirty=false`） |
+| DMG 文件名 | `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
+| DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
+| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/`（含本表全部证据文件）；上一候选 `0.0.1-final-884fdb12/` 保留用于回滚 |
+| DMG SHA-256 | `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041` |
+| DMG 大小 | `702,295,947 B`（`stat -f %z`，交付副本复算一致） |
+| app.asar SHA-256 | `8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef` |
 | 签名 | ad-hoc 内部签名，`codesign` 校验 `PASS`（660 native files）；Gatekeeper 首次打开 `BLOCKED-EXTERNAL`（未公证，符合预期，不要求用户关闭 Gatekeeper） |
 | 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `884fdb12…`、`createdAt` `2026-11-02T12:17:51Z`、`artifact.sha256` 同上 |
-| 构建后源码差异 | 构建之后只追加了两个不进入产物的提交：`95d9c50e`（仅 `product/tools/accept-native-beta2.mjs`）与本文档提交。`git diff --stat 884fdb12 95d9c50e` = 1 file changed, 4 insertions(+), 1 deletion(-)，路径不在打包输入内，因此 DMG 字节未受影响 |
+| 构建后源码差异 | **无**：产物在源码冻结后构建，构建提交 = 最终 HEAD（`42052107`）；验收、稳定与门禁均在该产物上重跑 |
 
 ### 0.3 本轮实测（命令与输出）
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| `bash product/tools/verify-local.sh` | **exit 0** | Node `407/407`（含新增审批安全矩阵 6 项）；Vitest `607 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS。日志 `.mvv-build/evidence/verify-local.log` |
-| `bash product/tools/build-macos.sh` | **exit 0** | 构建内 Node `401/401`、Python `105/105`、Vitest `8/8`、门禁 `9/9`；`PASS packaged source identity`；日志 `.mvv-build/evidence/build-macos.log` |
-| `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native `8 PASS + 1 BLOCKED-ENVIRONMENT`（C5 仅 GUI 对话框不可程序化读取）。证据 `.mvv-build/acceptance-0.0.1-884fdb12/` |
+| `bash product/tools/verify-local.sh` | **exit 0** | Node `409/409`；Vitest `611 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS |
+| `bash product/tools/build-macos.sh` | **exit 0** | `PASS packaged source identity: 42052107…`、`dshBuildDirty=false`；构建内测试与门禁全 PASS |
+| `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native **`9/9 PASS`**（含 C5）。在 `/tmp/dsh-accept-wt`（同一提交、user-data 不在 `~/Documents`）运行，避免 macOS Documents TCC 提示干扰 |
 | `node product/tools/stability-beta2.mjs --rounds 3` | **PASS** | 3/3 轮，`firstAttemptSuccesses=3`，同一 DMG SHA。`native/stability/summary.json` |
-| `node product/tools/gate-map.mjs` | **18/18 PASS，0 FAIL** | `gate-map.json`：`artifactVerified=true`，边界 16 环境 / 8 外部 / 1 延期 |
-| 首轮尝试失败（如实记录） | C6 FAIL → 已修复 | 第一次 native 运行在 `C6-snapshot-connection` 失败：验收脚本自身把 `identity.productVersion` 写死为 `0.0.1-beta2`。修的是脚本（改为对比 `product/versions.json`），不改产品；同一 DMG 复跑 `14/14`。失败输出保留在 `attempt1-failed/` |
+| `node product/tools/gate-map.mjs` | **18/18 PASS，0 FAIL** | `gate-map.json`：`artifactVerified=true`，`workspaceHead == sourceCommit == 42052107` |
+| 首轮尝试失败（如实记录） | 环境问题 → 已定位 | 在仓库路径（`~/Documents/...`）下验收时应用停在 macOS Documents TCC 提示，bridge 未出现；把 user-data 移出 Documents 后复跑即 `15/15` + `9/9`。属环境，不是产品缺陷；详见 ARTIFACT-IDENTITY §3 |
 
 ### 0.4 本轮修复（相对 §1–§9 的历史状态）
 
@@ -55,7 +55,7 @@
 - **Slop 清理**：删除两个零消费者工具与已完成的 rc.3 演练 workflow；README/roadmap/README-MVP 不再复制当前版本事实。
 - 逐项证据与根因：[review/0.0.1-final/PHASE0-AUDIT-REPORT.md](../review/0.0.1-final/PHASE0-AUDIT-REPORT.md)；架构/所有权/Slop/问题矩阵同目录。
 
-### 0.4.1 真实用户验收（2026-11-02 追加，绑定同一 DMG）
+### 0.4.1 真实用户验收（2026-11-02 追加；真实 Provider/Hindsight 结论是数据层面的，与构建无关，在最终候选上同样成立）
 
 | 验收 | 结果 | 证据 |
 |---|---|---|

@@ -8,9 +8,9 @@
 
 | ID | 问题 | 定级 | 影响 | 最小修复 | 验收方式 |
 |---|---|---|---|---|---|
-| A4-bubble | 引导（onboarding）激活期间审批气泡被抑制；`publish()` 先写 `visible/lastPayloadKey` 再调被门控的 `show`，导致后续同内容快照永久跳过 | P1（可用性，非安全） | 审批不可见直到 120 s 超时 → 任务被阻塞（fail-closed） | 让审批/问题类 payload 不受引导门控，或在引导结束时强制重绘；或把 `applyKernelSnapshot` 的顺序改为先 `experience.sync` 后 `presentation.applySnapshot` | 真机：任务运行中从菜单触发"重新引导"，再触发一次 escalation，确认气泡出现 |
+| A4-bubble | 引导期审批气泡被抑制 | ~~P1~~ **已修复（0.0.1，`078d0ba7d0`）** | 原为审批不可见直到 120 s 超时 | 已实施：气泡归属规则 + 回归测试；见 D02-APPROVAL-ONBOARDING.md | 纯逻辑回归已 PASS；真机复现列在人工清单 |
 | A3-1 | `/approval` 的 `policies.grant()` 早于 `registry.resolve()`，决定失败（409）时持久授权已写入 | P2 | 用户看到"失败"但授权存在；范围仍是确认过的精确操作 | 把 grant 移到决定成功之后 | 并发两个 `/approval`（always-allow + allow），第二个 409 时 `approval-grants.json` 不应新增该 key |
-| A3-2 | `ask-once` 模式下任意非 reject 决定打开 30 分钟窗口，对**任意** unenforced-write escalation 静默放行，与"始终允许此操作…"文案冲突 | P2（非默认模式） | 选择该模式的用户获得比文案更宽的授权 | 统一文案为"本模式 N 分钟内不再询问"，或窗口只覆盖同一 operation 类别 | 设 `approval.mode='ask-once'`，授权操作 A 后触发不同命令 B，观察是否无气泡放行 |
+| A3-2 | `ask-once` 时间窗口的授权范围宽于按钮承诺 | ~~P2~~ **已关闭（0.0.1，fail-closed 停用）** | 原为窗口内任意 escalation 放行 | 已实施：有效模式解析为 `ask-each`、决策策略删除时间放行分支、UI 选项禁用并说明；存储值不重写 | 单测覆盖（250/250）；见 ASK-ONCE-SECURITY.md |
 | A3-3 | `always-allow` 只能经 legacy `/approval`；`confirmExact` 仅客户端断言 | P2（架构） | v2 客户端无法只用 v2 建立持久授权；服务端无法证明二次确认真的呈现给人类 | 增加 v2 grant 命令并在 Host 侧记录确认来源 | 契约测试 + 真机 UI |
 | A5-tail | Host 在文本结束时即把 `playback` 置 idle，而 worker 的 `speech.end` 不切断已排队音频；尾音窗口内非语音 `playback.stop` 会被记为 stale | P2 | 快照与真实音频短暂不一致（显示层） | worker 上报真实播放结束事件，或 Host 迟置 idle | 真机测量 `speech.end` 到音频结束的时间差 |
 | D-01 | 从只读 DMG 挂载卷直接运行会挂起（无 helper、无 bridge） | P3（使用方式） | 用户可能误判为启动失败 | 文档明确"拖入应用程序后再运行"；可选在首启检测只读卷并提示 | 交付文档复核 |
@@ -18,6 +18,9 @@
 其它已登记但本轮不动的项（与上一轮 Slop 报告一致）：26 个 pet 死导出裁剪、`nisse/packages/host-integration/lib/` 布局搬迁、跨语言语音错误文案合并、`verify-translation-pairing` 的 10 篇 zh-only 文档、`verify-repository-references` 的策略裁决。
 
 ## 3. 0.0.2 交接边界（本轮不实现）
+
+> 0.0.1 处置结果：D-02 已修复；`ask-once` 已 fail-closed 停用；`grant` 先写后校验与 `confirmExact` 客户端断言仍是 P2（未改）；TTS 尾音为 P2/DEFERRED；打包含 `tests/src` 与内嵌构建路径为 P3。
+
 
 | 项 | 当前状态 | 真实影响 | 依赖 | 目标版本 | 验收标准 |
 |---|---|---|---|---|---|
