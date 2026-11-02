@@ -29,6 +29,7 @@ export interface BotRuntimeConfig {
   memory?: { enabled?: boolean }
   approval?: { mode?: string; onceMinutes?: number }
   behavior?: { pauseOnInput?: boolean; allowScreenView?: boolean }
+  app?: { autoStart?: boolean; keepRunning?: boolean; responseStyle?: 'concise' | 'detailed' }
   persona?: {
     name?: string
     personality?: string

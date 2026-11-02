@@ -9,6 +9,7 @@ import { decideProductApproval } from './approval-decision.mjs'
 import { createSnapshotStore } from './snapshot.mjs'
 import { createStateStore, createReceiptStore } from './persistence.mjs'
 import { createConversationService } from './conversation-service.mjs'
+import { productIdentity } from './identity.mjs'
 import { createInteractionRegistry } from './interaction-registry.mjs'
 import { createCancelRouter, currentCancelScope, legacyCancelRequest } from './cancel-routing.mjs'
 import { createCredentialWriteChannel } from './credentials-guard.mjs'
@@ -353,8 +354,9 @@ export function apply(ctx, config = {}) {
     forward: (event, request) => ctx.waterfall(scopeTarget(request.agent, request.agent), event, request, () => Promise.reject(new Error('No DSH answerer'))),
     emit: push,
     userQuestions: () => ctx.get?.('userQuestions'),
-    // The pet bridge is the product UI; SSE subscribers are its connected pages.
-    hasLocalUi: () => sseSubscribers.size > 0,
+    // The pet bridge is the product UI. Legacy SSE pages and the v2 pet both count; the voice
+    // worker's /v2/stream connection does not, so a worker-only Host still fails closed.
+    hasLocalUi: () => sseSubscribers.size > 0 || conversation?.desktopConnected?.() === true,
   })
 
   // ---- beta2 kernel services: registry on top of the official mirror, ConversationService
@@ -387,8 +389,8 @@ export function apply(ctx, config = {}) {
   } catch (error) { log('interaction registry unavailable: ' + messageOf(error)) }
 
   const conversationRuntime = {
-    productVersion: () => String(process.env.NISSE_PRODUCT_VERSION || '0.0.1-beta2'),
-    runtimeVersion: () => String(process.env.NISSE_RUNTIME_VERSION || '0.2.1-rc.3'),
+    productVersion: () => productIdentity().productVersion,
+    runtimeVersion: () => productIdentity().runtimeVersion,
     sessionId: () => sessionId || null,
     agentReady: () => Boolean(agent) && agentTask === null,
     workspace: () => canonicalWorkspaceDir(),
@@ -1446,7 +1448,8 @@ export function apply(ctx, config = {}) {
   // beta2 kernel startup: record the epoch, restore bounded product state (never auto-execute),
   // and start the settle-drain tick used by Host-owned utterance assembly.
   try {
-    stream.record('host.epoch', { source: 'host', data: { productVersion: '0.0.1-beta2', runtimeVersion: '0.2.1-rc.3', pid: hostPid } })
+    const identity = productIdentity()
+    stream.record('host.epoch', { source: 'host', data: { productVersion: identity.productVersion, runtimeVersion: identity.runtimeVersion, pid: hostPid } })
     conversation.start()
   } catch (error) { log('conversation service start failed: ' + messageOf(error)) }
 
@@ -1474,7 +1477,7 @@ export function apply(ctx, config = {}) {
         return json(res, 200, result)
       }
       if (url.pathname === '/v2/stream' && req.method === 'GET') {
-        try { conversation.noteDesktopSeen() } catch { /* presence is diagnostic */ }
+        // The voice worker holds this long connection; its presence is not a product UI.
         const after = Number(url.searchParams.get('after') || 0)
         const probe = stream.eventsAfter(after, { limit: 0 })
         if (probe.resyncRequired) return json(res, 409, { error: 'resync-required', snapshotSeq: stream.seq(), minRetainedSeq: probe.minRetainedSeq })

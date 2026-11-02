@@ -12,7 +12,7 @@ English | [中文](README.zh.md)
   <sub>演示视频制作中 · 分镜与旁白见 <a href="docs/demo/SCRIPT.zh.txt">docs/demo/SCRIPT.zh.txt</a></sub>
 </p>
 
-当前状态：**`0.0.1-beta2`，macOS Apple Silicon 本地候选**（当前开发分支 `work/0.0.1-closure-final`）。原生打包自动验收的最新结论、真人声学/TCC/真实 Provider/个人记忆库等人工边界，以及**当前候选是否已完成打包验收**，都以 [product/CURRENT-STATUS.md](product/CURRENT-STATUS.md) 为准；本 README 不复制提交号、产物 SHA 与验收计数。
+当前状态只看 [product/CURRENT-STATUS.md](product/CURRENT-STATUS.md)：产品版本、开发分支、候选包身份、原生打包自动验收的结论，以及真人声学/TCC/真实 Provider/个人记忆库等人工边界都在那里维护；本 README 不复制版本、提交号、产物 SHA 与验收计数。
 
 ---
 

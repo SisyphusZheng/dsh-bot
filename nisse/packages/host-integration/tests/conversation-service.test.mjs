@@ -7,13 +7,14 @@ import { createConversationService, needsConfirmation } from '../lib/conversatio
 import { createSnapshotStore } from '../lib/snapshot.mjs'
 import { createStateStore } from '../lib/persistence.mjs'
 import { PROTOCOL_VERSION, canonicalJson } from '../lib/contracts.mjs'
+import {PRODUCT_VERSION} from './product-version.mjs'
 
 const HOST_EPOCH = 'epoch-service-test'
 
 function fakeRuntime(overrides = {}) {
   const state = { submitted: [], commands: [], cancelled: [], turn: 0, status: 'idle', working: false, sessionId: 'session-1' }
   const runtime = {
-    productVersion: () => '0.0.1-beta2',
+    productVersion: () => PRODUCT_VERSION,
     runtimeVersion: () => '0.2.1-rc.3',
     sessionId: () => state.sessionId,
     agentReady: () => true,
