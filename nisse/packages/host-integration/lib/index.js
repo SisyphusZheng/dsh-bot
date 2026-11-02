@@ -5,7 +5,7 @@ import { createInteractionMirror, validateAnswer } from './interactions.mjs'
 import { createTaskRecovery } from './task-recovery.mjs'
 import { createApprovalPolicies } from './approval-policies.mjs'
 import { createSandboxGuard } from './sandbox-guard.mjs'
-import { decideProductApproval } from './approval-decision.mjs'
+import { decideProductApproval, effectiveApprovalMode } from './approval-decision.mjs'
 import { createSnapshotStore } from './snapshot.mjs'
 import { createStateStore, createReceiptStore } from './persistence.mjs'
 import { createConversationService } from './conversation-service.mjs'
@@ -223,9 +223,14 @@ export function apply(ctx, config = {}) {
     const raw = readBotConfig()?.approval
     const stored = String(raw?.mode || '')
     const normalized = stored === 'ask-before' ? 'ask-before-acting' : stored === 'ask-once-minutes' ? 'ask-once' : stored
-    const mode = ['ask-each', 'ask-before-acting', 'ask-once', 'never-ask'].includes(normalized) ? normalized : 'ask-each'
+    const effective = effectiveApprovalMode(normalized)
     const minutes = Number(raw?.onceMinutes)
-    return { mode, onceMinutes: Number.isFinite(minutes) && minutes > 0 ? Math.min(minutes, 24 * 60) : 30 }
+    return {
+      mode: effective.mode,
+      requested: effective.requested,
+      ...(effective.unavailableReason ? { unavailableReason: effective.unavailableReason, unavailable: true } : {}),
+      onceMinutes: Number.isFinite(minutes) && minutes > 0 ? Math.min(minutes, 24 * 60) : 30,
+    }
   }
   /** Behaviour switches from DSH Settings -> Bot -> 权限. */
   function behaviorSettings() {
@@ -242,15 +247,16 @@ export function apply(ctx, config = {}) {
       chmodSync(approvalStateFile, 0o600)
     } catch (error) { log('approval state persist failed: ' + messageOf(error)) }
   }
-  /** Whether an outside-workspace mutation may run without asking right now. */
+  /**
+   * Whether an outside-workspace mutation may run without asking right now.
+   *
+   * Only `never-ask` answers here, and its caller treats that as a rejection. A time window never
+   * counts as consent: `rememberAllowed` still records the last allow for diagnostics, but no code
+   * reads it as authorization.
+   */
   function approvalAutoAllows() {
-    const { mode, onceMinutes } = approvalSettings()
-    if (mode === 'never-ask') return 'never-ask'
-    if (mode === 'ask-once') {
-      const last = Number(readApprovalState().lastAllowAt)
-      if (Number.isFinite(last) && Date.now() - last < onceMinutes * 60_000) return 'ask-once'
-    }
-    return ''
+    const { mode } = approvalSettings()
+    return mode === 'never-ask' ? 'never-ask' : ''
   }
   const voicePersonaModule = String(config.voicePersonaModule || process.env.NISSE_VOICE_PERSONA_MODULE || '').trim()
 
@@ -507,10 +513,6 @@ export function apply(ctx, config = {}) {
             kind: 'deny',
             reason: '产品审批模式为“从不询问”，且该工具的文件副作用不受已挂载的 DSH 沙箱约束，因此已拒绝本次调用（fail-closed，未执行任何操作）。可在 DSH 设置 → Bot → 权限中改为询问后重试。',
           }
-        }
-        if (mode === 'ask-once' && approvalAutoAllows() === 'ask-once') {
-          auditEvent('approval.auto_allowed_mode', { tool: facts.toolName, mode, reason: 'unenforced-write-window' })
-          return null
         }
         auditEvent('approval.product_confirmation', { tool: facts.toolName, target })
         return {
@@ -875,7 +877,6 @@ export function apply(ctx, config = {}) {
           operation,
           mode,
           grantMatched: Boolean(policy),
-          askOnceWindowOpen: mode === 'ask-once' && approvalAutoAllows() === 'ask-once',
         })
         if (decision.outcome === 'allowed-once') {
           if (policy) auditEvent('policy.auto_allow', { policyId: policy.id, toolName, reason: preview(reason) })

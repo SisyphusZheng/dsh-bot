@@ -358,19 +358,30 @@ function renderPermissionsPanel(panel){
   }
   panel.appendChild(el('div', 'panel-title', '审批粒度'));
   panel.appendChild(hint('Bot 代替你操作电脑时，什么时候需要你确认。保存后由桌宠与 DSH 按此执行。'));
+  // 0.0.1 disables the timed window: one confirmation opened it for ANY later sandbox escalation,
+  // which is wider than the button that created it. Precise per-operation grants still work.
+  var askOnceUnavailable = '0.0.1 暂不可用：该窗口会对之后任意提权放行，比确认按钮承诺的范围更宽。需要免重复确认时请用气泡里的「始终允许此操作」（精确到同一工具、目录与参数，可在右键菜单撤销）。';
   var modes = [
     ['ask-each', '每次操作都问', '每个工具调用前都弹出审批气泡（最谨慎，默认）。'],
     ['ask-before-acting', '操作前批一次', '执行一组操作前确认一次，组内自动继续。'],
-    ['ask-once', '一次授权 N 分钟', '确认一次后在 N 分钟内不再询问。'],
+    ['ask-once', '一次授权 N 分钟（0.0.1 暂不可用）', askOnceUnavailable],
     ['never-ask', '从不询问（需要审批的操作直接拒绝）', '不弹出任何审批气泡；需要审批的工作区外写入/提权会被直接拒绝（fail-closed），Bot 只能在工作区与平台临时目录内操作。'],
   ];
+  // The stored value is preserved; behavior follows the effective mode, so the page must show it too.
+  var effectiveApprovalMode = approval.mode === 'ask-once' ? 'ask-each' : approval.mode;
   for (var i = 0; i < modes.length; i++){
     (function(mode, label, description){
       var row = el('label', 'radio-row');
       var radio = document.createElement('input');
       radio.type = 'radio'; radio.name = 'approvalMode'; radio.value = mode;
-      radio.checked = approval.mode === mode;
+      radio.checked = effectiveApprovalMode === mode;
+      if (mode === 'ask-once') {
+        // Fail-closed: the option stays visible with its reason but cannot be selected.
+        radio.disabled = true;
+        radio.title = askOnceUnavailable;
+      }
       radio.onchange = function(){
+        if (mode === 'ask-once') return;
         if (!config.approval) config.approval = {mode:mode, onceMinutes:10};
         config.approval.mode = mode;
         markDirty();
@@ -390,14 +401,14 @@ function renderPermissionsPanel(panel){
   var minutes = document.createElement('input');
   minutes.type = 'number'; minutes.min = '1'; minutes.max = '240'; minutes.step = '1';
   minutes.value = String(approval.onceMinutes || 10);
-  minutes.disabled = approval.mode !== 'ask-once';
+  minutes.disabled = true;
   minutes.oninput = function(ev){
-    if (!config.approval) config.approval = {mode:'ask-once', onceMinutes:10};
+    if (!config.approval) config.approval = {mode:'ask-each', onceMinutes:10};
     config.approval.onceMinutes = Number(ev.target.value);
     markDirty();
   };
   minutesWrap.appendChild(minutes);
-  minutesWrap.appendChild(hint('仅在「一次授权 N 分钟」模式下生效（1–240 分钟）。'));
+  minutesWrap.appendChild(hint('「一次授权 N 分钟」在 0.0.1 暂不可用，因此该时长当前不生效（1–240 分钟）。'));
   minutesRow.appendChild(minutesWrap);
   panel.appendChild(minutesRow);
   panel.appendChild(el('div', 'divider'));
