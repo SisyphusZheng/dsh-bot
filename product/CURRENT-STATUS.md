@@ -12,7 +12,7 @@
 |---|---|
 | 产品版本 | `0.0.1`（`product/versions.json` 与 `apps/desktop/package.json` 一致；本轮由 `0.0.1-beta2` 升版，Runtime 不升级） |
 | Runtime | DeepSeek Harness `0.2.1-rc.3`（tag `dsh-v0.2.1-rc.3`，commit `1f81c047…`），未改动 |
-| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 base 15 阶段 / B2 原生 9 项 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG；源码 = 构建 = 最终 HEAD `42052107`，见 §0.2–§0.3） |
+| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 base 15 阶段 / B2 原生 9 项 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG；产物绑定构建提交 `42052107`，其后只有文档提交，见 §0.2–§0.3） |
 | U：内测可用 | **部分通过，整体未 PASS**：真实 Provider、真实工具执行、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回已实测 PASS；仍缺真人语音十轮与打断、TCC 授权、物理桌面交互、30 分钟连续使用与故障注入（`BLOCKED-EXTERNAL`/`NOT-TESTED`）。见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md) 与 [FINAL-RELEASE-DECISION.md](../review/0.0.1-final/FINAL-RELEASE-DECISION.md) |
 | R：公开发行 | **NOT-STARTED**：仅 ad-hoc 内部签名，无 Developer ID、无公证、无更新源；按计划 DEFERRED 至 0.1.0 |
 | 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`）；审批专项无 P0（含独立红队复核对账） |
@@ -22,7 +22,7 @@
 
 | 项 | 值 |
 |---|---|
-| 构建源码 | `42052107ccf78513d904e09be6e61d79b5518abb`（= 最终 HEAD；`PASS packaged source identity`；`dshBuildDirty=false`） |
+| 构建源码 | `42052107ccf78513d904e09be6e61d79b5518abb`（= 产物构建提交；`PASS packaged source identity`；`dshBuildDirty=false`） |
 | DMG 文件名 | `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
 | DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
 | DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/`（含本表全部证据文件）；上一候选 `0.0.1-final-884fdb12/` 保留用于回滚 |
@@ -30,8 +30,8 @@
 | DMG 大小 | `702,295,947 B`（`stat -f %z`，交付副本复算一致） |
 | app.asar SHA-256 | `8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef` |
 | 签名 | ad-hoc 内部签名，`codesign` 校验 `PASS`（660 native files）；Gatekeeper 首次打开 `BLOCKED-EXTERNAL`（未公证，符合预期，不要求用户关闭 Gatekeeper） |
-| 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `884fdb12…`、`createdAt` `2026-11-02T12:17:51Z`、`artifact.sha256` 同上 |
-| 构建后源码差异 | **无**：产物在源码冻结后构建，构建提交 = 最终 HEAD（`42052107`）；验收、稳定与门禁均在该产物上重跑 |
+| 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `42052107…`、`createdAt` `2026-11-02T14:50:23.841Z`、`artifact.sha256` 同上 |
+| 构建后源码差异 | **仅文档**：`git diff --name-only 42052107 HEAD` 只列 `product/CURRENT-STATUS.md` 与 `review/0.0.1-final/**`，不含 `apps/`、`packages/`、`nisse/`、`product/` 源码路径；验收、稳定与门禁均在该产物上重跑 |
 
 ### 0.3 本轮实测（命令与输出）
 
