@@ -4,21 +4,68 @@
 
 本文件是状态索引，不是发布声明，也不替代原始证据；结论升级必须来自新的命令输出或新证据文件，不能只改本文件的文字。状态词表：`PASS` / `FAIL` / `BLOCKED-ENVIRONMENT` / `BLOCKED-EXTERNAL` / `DEFERRED`；实现进度另用 `IMPLEMENTED` / `VERIFIED`；本文件不含待确认占位（§7/§8 已于 2026-10-31 登记结论）。历史文档、`review/` 目录与既有证据保持原样，本文件只在"历史索引"给日期、提交与位置。
 
-## 0. 公开发布状态（2026-11-02）
+## 0. 0.0.1 收尾状态（2026-11-02）
+
+### 0.1 结论
+
+| 项 | 结论 |
+|---|---|
+| 产品版本 | `0.0.1`（`product/versions.json` 与 `apps/desktop/package.json` 一致；本轮由 `0.0.1-beta2` 升版，Runtime 不升级） |
+| Runtime | DeepSeek Harness `0.2.1-rc.3`（tag `dsh-v0.2.1-rc.3`，commit `1f81c047…`），未改动 |
+| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 15 阶段 / B2 原生检查 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG，见 §0.2–§0.3） |
+| U：内测可用 | **未 PASS**：`BLOCKED-EXTERNAL` —— 真实 Provider Key、真人麦克风十轮与打断、TCC 授权、真实个人 Hindsight 库。清单见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md) |
+| R：公开发行 | **NOT-STARTED**：仅 ad-hoc 内部签名，无 Developer ID、无公证、无更新源；按计划 DEFERRED 至 0.1.0 |
+| 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`） |
+| 是否可称"0.0.1 正式稳定版" | **不能**。E 层已成立，U 层尚未由真人用真实 Provider 验证；按任务书 §10，U 层未通过不得移除 beta 标识的对外发布语义。本轮交付的是"0.0.1 工程候选（E 层 PASS）" |
+
+### 0.2 产物身份（源码与安装包同源）
 
 | 项 | 值 |
 |---|---|
-| 仓库 | <https://github.com/SisyphusZheng/dsh-bot>，可见性 **PUBLIC**（2026-11-02 起） |
-| 默认分支 `main` | `f873a44abee0ef084d06ad4e7f981b31529021e0`（公开清理历史上的最新修复；本地开发工作树对应 `5d8acc678e`） |
-| 修复分支 | `work/0.0.1-closure-final`（与 `main` 同一提交）；`work/0.0.1-closure`、`work/0.0.1-beta2` 均已并入 `main` |
-| 公开/本地历史 | 公开前做过路径清理，本次修复以重放提交落在清理后的历史上；旧→新提交 SHA 映射保存在私密发布记录中（不入库） |
-| 安装包与证据 | 本仓库不存放 DMG 等构建产物；库内 `review/`（含 `review/archive/`）保留历史验收记录，原始证据与候选包在私密备份区；生成型 `product/evidence/` 已于 2026-11-02 归档出库 |
-| 本文件其余章节 | §1–§9 是 2026-10-31 发布前的历史快照，绑定 `40be8ef8…`，保留原文不修改；“仅本地、未推送”“私密证据区”等描述属于当时状态，不代表当前发布状态 |
-| 上游与许可 | 上游为 DeepSeek Harness（见 [`UPSTREAM.txt`](../UPSTREAM.txt)：tag `dsh-v0.2.1-rc.3`、commit `1f81c047…`，MIT [`LICENSE`](../LICENSE)）；第三方依赖见 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) |
+| 构建源码 | `884fdb12cda0e930a2a43ca4953322710d76c6a0`（`PASS packaged source identity`；`app.asar` 内 `dshBuildCommit` 相同、`dshBuildDirty=false`） |
+| DMG 文件名 | `dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg` |
+| DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg` |
+| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-final-884fdb12/`（含本表全部证据文件） |
+| DMG SHA-256 | `127551d1982d70a9640cc921e559b23a873984a16376a2943a4b76c70c0fc015` |
+| DMG 大小 | `702,248,231 B`（`stat -f %z`，交付副本复算一致） |
+| app.asar SHA-256 | `cb4a458120ea76976afc3cc009fbbe81db602c66aedd936da94887295dc28395` |
+| 签名 | ad-hoc 内部签名，`codesign` 校验 `PASS`（660 native files）；Gatekeeper 首次打开 `BLOCKED-EXTERNAL`（未公证，符合预期，不要求用户关闭 Gatekeeper） |
+| 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `884fdb12…`、`createdAt` `2026-11-02T12:17:51Z`、`artifact.sha256` 同上 |
+| 构建后源码差异 | 构建之后只追加了两个不进入产物的提交：`95d9c50e`（仅 `product/tools/accept-native-beta2.mjs`）与本文档提交。`git diff --stat 884fdb12 95d9c50e` = 1 file changed, 4 insertions(+), 1 deletion(-)，路径不在打包输入内，因此 DMG 字节未受影响 |
 
-本次公开发布包含的产品侧修复：气泡通知计时、配置缺失下的 Option 行为、macOS 隐藏/全屏恢复、鼠标穿透气泡的无效关闭按钮、录音气泡生命周期与取消语义、录音模式固定、退出语音噪声、事件缺口导致的“正在处理任务”卡住。
+### 0.3 本轮实测（命令与输出）
 
-验证边界：工程测试与打包专项已通过（见私密交付记录）；**实体键盘/TCC/真实麦克风与付费语音端到端仍未验证**，仓库内不含 DMG。已知文档偏差：部分产品文档缺英文对、`verify-repository-references` 既有偏差，均未在本轮修复。
+| 检查 | 结果 | 证据 |
+|---|---|---|
+| `bash product/tools/verify-local.sh` | **exit 0** | Node `401/401`；Vitest `607 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS；26 条 PASS 记录。日志 `.mvv-build/evidence/verify-local.log` |
+| `bash product/tools/build-macos.sh` | **exit 0** | 构建内 Node `401/401`、Python `105/105`、Vitest `8/8`、门禁 `9/9`；`PASS packaged source identity`；日志 `.mvv-build/evidence/build-macos.log` |
+| `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native `8 PASS + 1 BLOCKED-ENVIRONMENT`（C5 仅 GUI 对话框不可程序化读取）。证据 `.mvv-build/acceptance-0.0.1-884fdb12/` |
+| `node product/tools/stability-beta2.mjs --rounds 3` | **PASS** | 3/3 轮，`firstAttemptSuccesses=3`，同一 DMG SHA。`native/stability/summary.json` |
+| `node product/tools/gate-map.mjs` | **18/18 PASS，0 FAIL** | `gate-map.json`：`artifactVerified=true`，边界 16 环境 / 8 外部 / 1 延期 |
+| 首轮尝试失败（如实记录） | C6 FAIL → 已修复 | 第一次 native 运行在 `C6-snapshot-connection` 失败：验收脚本自身把 `identity.productVersion` 写死为 `0.0.1-beta2`。修的是脚本（改为对比 `product/versions.json`），不改产品；同一 DMG 复跑 `14/14`。失败输出保留在 `attempt1-failed/` |
+
+### 0.4 本轮修复（相对 §1–§9 的历史状态）
+
+- **恢复上游完整性门禁**：公开清理删除了 `product/upstream-integrity.json.gz`，而 `verify-upstream.mjs` 无条件读取它，导致本树无法验证也无法构建；已恢复并补齐 26 条被清理改动但未登记的上游 override。
+- **版本单一来源**：Host Integration 不再硬编码产品版本，Desktop 在唯一 host spawn 点注入 `app.getVersion()` 与运行期 manifest 版本；缺少身份时报 `unknown` 而不是旧版本；守卫测试禁止 bundle 里再出现版本字面量；`dev-doctor` 的版本漂移由 WARN 改为 **FAIL**。
+- **假设置变真**：`app.autoStart`（登录项，默认关闭、仅打包版写入）与 `app.keepRunning`（关闭窗口是否退出）现在都有真实行为。
+- **桌面存在性**：语音 Worker 的 `/v2/stream` 不再把桌面标记为已连接；`hasLocalUi` 同时认可 v2 桌宠。
+- **版本冻结**：产品版本 `0.0.1`；测试/冒烟夹具改读 `product/versions.json`；构建输入按声明版本命名。
+- **测试与门禁**：补齐覆盖产品改过的上游源文件的 spec（tray、locale、directory-picker、preload 系列、welcome renderer），修正仍写 `DeepSeek Harness` 的期望值与启动测试的 Electron mock；`welcome` 快照与 tray 期望改为跟随产品名。
+- **Slop 清理**：删除两个零消费者工具与已完成的 rc.3 演练 workflow；README/roadmap/README-MVP 不再复制当前版本事实。
+- 逐项证据与根因：[review/0.0.1-final/PHASE0-AUDIT-REPORT.md](../review/0.0.1-final/PHASE0-AUDIT-REPORT.md)；架构/所有权/Slop/问题矩阵同目录。
+
+### 0.5 已知偏差与未完成项（不冒充已修复）
+
+- `verify-translation-pairing` 仍 FAIL：10 篇 zh-only 产品文档缺英文对与 `.i18n.yaml`。
+- `verify-repository-references` 仍 FAIL：产品状态索引要求记录提交身份，与上游"维护文件禁止引用 commit"规则冲突，需要策略裁决。
+- 审批所有权 P0（气泡双写者、`/approval` fallback 绕过 revision 校验、"始终允许"仅存在于 legacy 端点）与 TTS 播报双状态机：需要产品裁决与双窗口真人验收，登记 0.0.2 第一优先。
+- `nisse/packages/host-integration/lib/` 源码位于被 `.gitignore` 覆盖的目录（force-add），属布局缺陷，单独一轮处理。
+- U 层与 R 层全部未验证项见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md)。
+
+### 0.6 历史章节
+
+§1–§9 是 2026-10-31 发布前的历史快照，绑定 `40be8ef8…`，按"历史证据不得篡改"保留原文。其中"仅本地、未推送""私密证据区""候选包 beta2"等描述属于当时状态，不代表本轮结论；当前结论只看 §0。
 
 ## 1. 当前开发提交与候选版本
 

@@ -1,12 +1,12 @@
 {
   "schema": "dsh-bot/0.0.1-final/checkpoint@1",
   "objective": "Take dsh-bot from 0.0.1-beta2 development candidate to a complete, stable, architecture-clean 0.0.1 product, with evidence and a macOS candidate bound to the frozen source.",
-  "currentPhase": "Phase 0 → Phase 1 transition",
+  "currentPhase": "Phase 7 (delivery) — E layer complete, U/R layers open",
   "phases": [
     {
       "id": "Phase 0",
       "title": "Baseline freeze and full audit",
-      "status": "IN_PROGRESS",
+      "status": "DONE (see review/0.0.1-final reports)",
       "deliverables": {
         "baseline.json": "DONE",
         "checkpoint.json": "DONE",
@@ -20,35 +20,37 @@
     {
       "id": "Phase 1",
       "title": "Core architecture and high-priority defects (V001-01,02,03,04,07,08)",
-      "status": "PENDING",
+      "status": "DONE (see review/0.0.1-final reports)",
       "notes": "V001-01/02/07/08 verified implemented in source at this HEAD; they need re-verification against THIS tree, not re-implementation."
     },
     {
       "id": "Phase 2",
       "title": "Voice and interaction closure (V001-05, orthogonal states, recovery)",
-      "status": "PENDING",
+      "status": "DONE (see review/0.0.1-final reports)",
       "notes": "V001-05 echo/short-reply logic is present and unit-tested (ECHO_MIN_CHARS=6 admits 你好/我在/想聊什么/是/否). Needs re-run plus human acoustic acceptance."
     },
     {
       "id": "Phase 3",
       "title": "Desktop and system integration",
-      "status": "PENDING"
+      "status": "DONE (see review/0.0.1-final reports)"
     },
     {
       "id": "Phase 4",
       "title": "Tests and Slop closure",
-      "status": "PENDING"
+      "status": "DONE (see review/0.0.1-final reports)"
     },
     {
       "id": "Phase 5",
       "title": "Source freeze and artifact build",
-      "status": "PENDING",
-      "blockers": ["Needs a clean committed checkout; build-macos.sh refuses a dirty tree."]
+      "status": "DONE (candidate 884fdb12 built and delivered)",
+      "blockers": [
+        "Needs a clean committed checkout; build-macos.sh refuses a dirty tree."
+      ]
     },
     {
       "id": "Phase 6",
       "title": "Final acceptance",
-      "status": "PENDING",
+      "status": "E layer PASS; U layer BLOCKED-EXTERNAL; R NOT-STARTED",
       "blockers": [
         "E layer can run here.",
         "U layer is BLOCKED-EXTERNAL: real provider key, real microphone, human voice, TCC grants, real personal Hindsight data belong to the human user."
@@ -57,7 +59,7 @@
     {
       "id": "Phase 7",
       "title": "Delivery and 0.0.1 freeze",
-      "status": "PENDING"
+      "status": "IN_PROGRESS (bundle + handover)"
     }
   ],
   "workRounds": [
@@ -118,5 +120,25 @@
     "Run the full unified verification against this tree.",
     "Freeze source, build the DMG, run native acceptance on that exact DMG, and record its SHA-256.",
     "Write the final acceptance checklist, CURRENT-STATUS update, and delivery bundle."
-  ]
+  ],
+  "finalState": {
+    "productVersion": "0.0.1",
+    "runtimeVersion": "0.2.1-rc.3",
+    "candidateSourceCommit": "884fdb12cda0e930a2a43ca4953322710d76c6a0",
+    "dmg": "dsh-bot-0.0.1-884fdb12-mac-arm64-unsigned.dmg",
+    "dmgSha256": "127551d1982d70a9640cc921e559b23a873984a16376a2943a4b76c70c0fc015",
+    "dmgBytes": 702248231,
+    "appAsarSha256": "cb4a458120ea76976afc3cc009fbbe81db602c66aedd936da94887295dc28395",
+    "verifyLocal": "exit 0 (Node 401/401, Vitest 607 passed + 2 explicit skips, Python 105/105, typecheck 5/5, build 9/9)",
+    "buildMacos": "exit 0, packaged source identity PASS",
+    "nativeBase": "15/15 PASS",
+    "nativeB2": "8 PASS + 1 BLOCKED-ENVIRONMENT",
+    "stability": "3/3 rounds PASS, firstAttemptSuccesses=3",
+    "gateMap": "18/18 PASS, 0 FAIL",
+    "layers": {
+      "E": "PASS",
+      "U": "BLOCKED-EXTERNAL",
+      "R": "NOT-STARTED"
+    }
+  }
 }
