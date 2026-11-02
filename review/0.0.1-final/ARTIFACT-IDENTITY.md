@@ -20,7 +20,7 @@
 | 打包源码是否干净 | `dshBuildDirty=false` | asar `package.json` |
 | 签名 | ad-hoc；`codesign --verify --deep --strict` PASS | 验收 `native-signatures` 阶段 |
 | Gatekeeper | 未公证 → 首开 `BLOCKED-EXTERNAL` | `native-signatures.json` |
-| 源码/产物差异 | **无**：构建即最终 HEAD，构建后未再产生任何提交 | `git rev-parse HEAD` vs `macos-build.json` |
+| 源码/产物差异 | **产物 = 构建提交** `42052107`；其后的 `f808f3a502` 只改 `product/CURRENT-STATUS.md` 与 `review/0.0.1-final/*`（12 files, +236/−127），`git diff --name-only 42052107 HEAD` 中无任何 `apps/`、`packages/`、`nisse/`、`product/` 生产路径 | `git diff --stat 42052107 HEAD` |
 
 ## 2. 交付位置
 
@@ -45,4 +45,4 @@
 
 ## 5. 是否需要重建
 
-**不需要。** 本轮重建已把全部源码修复纳入产物，验收在构建提交 `42052107` 上完成，源码与产物一一对应。任何后续源码改动都必须重新建立身份并重跑受影响验收。
+**不需要。** 本轮重建已把全部源码修复纳入产物，验收在构建提交 `42052107` 上完成；其后只有文档/证据提交（`f808f3a502`），不进入产物。任何后续**生产源码**改动都必须重新建立身份并重跑受影响验收。
