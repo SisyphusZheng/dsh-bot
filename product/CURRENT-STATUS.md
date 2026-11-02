@@ -13,10 +13,10 @@
 | 产品版本 | `0.0.1`（`product/versions.json` 与 `apps/desktop/package.json` 一致；本轮由 `0.0.1-beta2` 升版，Runtime 不升级） |
 | Runtime | DeepSeek Harness `0.2.1-rc.3`（tag `dsh-v0.2.1-rc.3`，commit `1f81c047…`），未改动 |
 | E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 15 阶段 / B2 原生检查 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG，见 §0.2–§0.3） |
-| U：内测可用 | **未 PASS**：`BLOCKED-EXTERNAL` —— 真实 Provider Key、真人麦克风十轮与打断、TCC 授权、真实个人 Hindsight 库。清单见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md) |
+| U：内测可用 | **部分通过，整体未 PASS**：真实 Provider、真实工具执行、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回已实测 PASS；仍缺真人语音十轮与打断、TCC 授权、物理桌面交互、30 分钟连续使用与故障注入（`BLOCKED-EXTERNAL`/`NOT-TESTED`）。见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md) 与 [FINAL-RELEASE-DECISION.md](../review/0.0.1-final/FINAL-RELEASE-DECISION.md) |
 | R：公开发行 | **NOT-STARTED**：仅 ad-hoc 内部签名，无 Developer ID、无公证、无更新源；按计划 DEFERRED 至 0.1.0 |
-| 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`） |
-| 是否可称"0.0.1 正式稳定版" | **不能**。E 层已成立，U 层尚未由真人用真实 Provider 验证；按任务书 §10，U 层未通过不得移除 beta 标识的对外发布语义。本轮交付的是"0.0.1 工程候选（E 层 PASS）" |
+| 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`）；审批专项无 P0（含独立红队复核对账） |
+| 是否可称"0.0.1 正式稳定版" | **不能**。按任务书 §10 的发布条件，E 层与安全层已成立，但 U 层仍缺真人语音/TCC/物理交互/长时间使用。当前决策为 **RESULT B：0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE**，保留 0.0.1 候选身份 |
 
 ### 0.2 产物身份（源码与安装包同源）
 
@@ -55,13 +55,27 @@
 - **Slop 清理**：删除两个零消费者工具与已完成的 rc.3 演练 workflow；README/roadmap/README-MVP 不再复制当前版本事实。
 - 逐项证据与根因：[review/0.0.1-final/PHASE0-AUDIT-REPORT.md](../review/0.0.1-final/PHASE0-AUDIT-REPORT.md)；架构/所有权/Slop/问题矩阵同目录。
 
+### 0.4.1 真实用户验收（2026-11-02 追加，绑定同一 DMG）
+
+| 验收 | 结果 | 证据 |
+|---|---|---|
+| 真实 Provider 对话 | **PASS**：6 轮，延迟 3.7–10.9 s，模型 `deepseek-v4.1-flash`（`opencode-go`） | [UAT-APPROVAL.md](../review/0.0.1-final/UAT-APPROVAL.md) |
+| 真实工具执行 | **PASS**：`bash` 工具创建 `/tmp/uat-approval-probe.txt`（内容 `uat-ok`） | 同上 |
+| 审批允许一次 | **PASS**：真实 sandbox escalation → `interaction.resolve allowed-once` → 副作用生成（`~/uat-approval-probe.txt`，12 B） | 同上 |
+| 审批拒绝 | **PASS**：`rejected` → 副作用未发生 | 同上 |
+| 真实个人 Hindsight | **PASS**：备份 476 MiB → 真实库写入 → 退出 → 重启 → 新会话 → 正确召回「蓝色鲸鱼-884fdb12」 | [UAT-HINDSIGHT.md](../review/0.0.1-final/UAT-HINDSIGHT.md) |
+| 退出与重启 | **PASS**：退出 2–3 s、descriptor 清理、端口释放、无残留进程 | [UAT-STABILITY.md](../review/0.0.1-final/UAT-STABILITY.md) |
+| 真人语音十轮 / TCC / 物理桌面交互 / 30 分钟连续使用 | `BLOCKED-EXTERNAL` / `NOT-TESTED` | [UAT-VOICE.md](../review/0.0.1-final/UAT-VOICE.md)、[UAT-DESKTOP.md](../review/0.0.1-final/UAT-DESKTOP.md) |
+
+真实配置全程未读取凭据内容；真实 `config.json` 仅临时关闭 `app.autoStart`（阻止 UAT 启动注册登录项）并按原字节还原，登录项前后无变化。详见 [ROLLBACK.md](../review/0.0.1-final/ROLLBACK.md)。
+
 ### 0.5 已知偏差与未完成项（不冒充已修复）
 
 - `verify-translation-pairing` 仍 FAIL：10 篇 zh-only 产品文档缺英文对与 `.i18n.yaml`。
 - `verify-repository-references` 仍 FAIL：产品状态索引要求记录提交身份，与上游"维护文件禁止引用 commit"规则冲突，需要策略裁决。
 - 审批所有权 P0（气泡双写者、`/approval` fallback 绕过 revision 校验、"始终允许"仅存在于 legacy 端点）与 TTS 播报双状态机：需要产品裁决与双窗口真人验收，登记 0.0.2 第一优先。
 - `nisse/packages/host-integration/lib/` 源码位于被 `.gitignore` 覆盖的目录（force-add），属布局缺陷，单独一轮处理。
-- U 层与 R 层全部未验证项见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md)。
+- U 层与 R 层全部未验证项见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md)；逐项状态见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md)，剩余问题与 0.0.2 交接见 [REMAINING-ISSUES.md](../review/0.0.1-final/REMAINING-ISSUES.md)。
 
 ### 0.6 历史章节
 

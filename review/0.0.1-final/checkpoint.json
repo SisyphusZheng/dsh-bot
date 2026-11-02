@@ -1,7 +1,7 @@
 {
   "schema": "dsh-bot/0.0.1-final/checkpoint@1",
   "objective": "Take dsh-bot from 0.0.1-beta2 development candidate to a complete, stable, architecture-clean 0.0.1 product, with evidence and a macOS candidate bound to the frozen source.",
-  "currentPhase": "Phase 7 (delivery) — E layer complete, U/R layers open",
+  "currentPhase": "Phase A-E of the final closure round: approval audit PASS (no P0), artifact identity verified, real macOS UAT partially executed",
   "phases": [
     {
       "id": "Phase 0",
@@ -81,6 +81,43 @@
         "4 auditors running in parallel on disjoint report files under review/0.0.1-final/.",
         "Baseline build running in the background."
       ]
+    },
+    {
+      "round": 2,
+      "at": "2026-11-02T21:30:00+08:00",
+      "done": [
+        "Re-verified baseline: HEAD 36199bda, tree c731c468, clean; DMG sha256 matches the build manifest and recomputes from the delivered copy; bundle verifies.",
+        "Proved the two post-build commits touch only one acceptance script and documentation, none of which are packaging inputs.",
+        "Approval security audit: no P0. Added a six-case executable security matrix (248/248 node tests pass) and reconciled with an independent red-team memo.",
+        "Artifact identity re-derived from the DMG itself: app.asar sha256, dshBuildCommit, dshBuildDirty=false, product 0.0.1, bundle id ai.dshbot.app, codesign --verify PASS, resources present.",
+        "Real macOS UAT with the user-authorized real provider: 6 turns, real tool execution, escalation approval approved (side effect verified) and rejected (no side effect).",
+        "Real personal Hindsight: backup 476 MiB, write, quit, restart, new session, correct recall of the labelled fact.",
+        "Clean shutdown verified; real config restored byte-exactly; login items unchanged; no residual processes; port released.",
+        "Recorded that launching directly from the read-only DMG mount hangs the app (P3 documentation issue)."
+      ],
+      "coordination": [
+        "approval-redteam (independent adversarial pass) completed and reconciled."
+      ],
+      "decisions": [
+        {
+          "id": "D4",
+          "decision": "Do not rebuild the DMG.",
+          "reason": "No production or packaging input changed after the build; the two post-build commits are a verification harness and documentation. Disk headroom is below the build guard threshold.",
+          "reversible": true
+        },
+        {
+          "id": "D5",
+          "decision": "Do not fix the P1/P2 approval findings in 0.0.1.",
+          "reason": "The scope freeze allows only P0 or UAT-blocking defects; none qualify. They are registered for 0.0.2 with the smallest fix and the verifying experiment.",
+          "reversible": true
+        },
+        {
+          "id": "D6",
+          "decision": "Final release decision = RESULT B (engineering complete, UAT incomplete).",
+          "reason": "E and security layers are complete; human voice, TCC, physical desktop interaction and 30-minute use remain untested, so a stable-release claim would be false.",
+          "reversible": true
+        }
+      ]
     }
   ],
   "decisions": [
@@ -114,12 +151,9 @@
     }
   ],
   "nextActions": [
-    "Collect and review the four audit reports; write the short Phase 0 audit report.",
-    "Decide and implement the single-source version identity fix, then bump the product to 0.0.1.",
-    "Apply evidence-backed Slop removals from the inventory (only those with two independent proofs).",
-    "Run the full unified verification against this tree.",
-    "Freeze source, build the DMG, run native acceptance on that exact DMG, and record its SHA-256.",
-    "Write the final acceptance checklist, CURRENT-STATUS update, and delivery bundle."
+    "User completes the human UAT list (voice ten rounds, TCC, physical desktop, 30 minutes, fault injection) and returns results.",
+    "User decides whether to delete the labelled test fact from the personal Hindsight library.",
+    "Only after UAT passes: consider RESULT A and any release metadata work."
   ],
   "finalState": {
     "productVersion": "0.0.1",

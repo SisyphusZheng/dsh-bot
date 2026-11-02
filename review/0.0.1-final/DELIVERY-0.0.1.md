@@ -18,10 +18,10 @@
 
 ### 2.1 BLOCKED-EXTERNAL：需要你的 Key、麦克风与授权
 
-1. **真实 Provider**（LLM 与 DashScope 语音 Key）：未配置，所有"真实模型/真实语音"结论均未取得。自动验收用 Mock/fixture Provider。
+1. **真实 Provider**：LLM 已用用户配置的真实 Provider 完成 6 轮实测（PASS，见 [UAT-APPROVAL.md](UAT-APPROVAL.md)）；DashScope **语音** Key 未做真实链路（真人语音项仍阻塞）。
 2. **真人语音十轮**：外放回声、蓝牙耳机、连续十轮、抢话、TTS 播放中打断、录音取消、网络中断恢复、欢迎语回采——需要真人与真麦克风。
 3. **TCC 授权**：麦克风、辅助功能、屏幕录制由系统设置授予；C5 的 GUI 诊断对话框在无头环境不可读。
-4. **真实个人 Hindsight 库**：验收使用隔离 run-local bank（`whalegirl:bot` 于隔离 user-data 内），未触碰你的个人库（约 470 MiB）。
+4. **真实个人 Hindsight 库**：已在完整备份（476 MiB）后于真实库完成写入 → 退出 → 重启 → 新会话召回（PASS，见 [UAT-HINDSIGHT.md](UAT-HINDSIGHT.md)）；库内保留一条标注清楚的测试事实，清理需另行授权。
 5. **物理交互**：鼠标穿透、Spaces、多显示器（本机单屏，C4 已用 HID 拖动覆盖边缘几何）。
 
 ### 2.2 BLOCKED-ENVIRONMENT：本机环境限制
