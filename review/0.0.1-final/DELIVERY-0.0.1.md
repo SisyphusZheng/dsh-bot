@@ -9,12 +9,12 @@
 | 统一本地入口 | `verify-local.sh` exit 0：Node 409/409、Vitest 611 passed + 2 显式 skip、Python 105/105、typecheck 5/5、build 9/9、dev-doctor PASS | `.mvv-build/evidence/verify-local.log` |
 | 生产构建与打包 | `build-macos.sh` exit 0，`PASS packaged source identity: 42052107…`，`dshBuildDirty=false` | `.mvv-build/evidence/build-macos.log`、`macos-build.json` |
 | 原生 15 阶段验收 | base `15/15 PASS`（含 LaunchServices 首启、Bridge、Web boot 与同会话导航、Memory 写入/跨会话/重启召回、两次 shutdown、descriptor 清理） | `.mvv-build/acceptance-final/base-RESULTS.json` |
-| B2 原生检查 | `9/9 PASS`（C5 由人工路径覆盖，本轮已 PASS，不再记为环境阻塞） | `.mvv-build/acceptance-final/B2-NATIVE-RESULTS.json` |
-| 三轮稳定性 | 3/3 轮 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA | `.mvv-build/acceptance-final/stability-summary.json` |
+| B2 原生检查 | `9/9 PASS`（C5 由人工路径覆盖，本轮已 PASS，不再记为环境阻塞） | `.mvv-build/acceptance-final/native/B2-NATIVE-RESULTS.json` |
+| 三轮稳定性 | 3/3 轮 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA | `.mvv-build/acceptance-final/native/stability/summary.json` |
 | 自动化门禁 | `18/18 PASS, 0 FAIL`，`artifactVerified=true`；边界 16 环境 / 8 外部 / 1 延期 | `.mvv-build/acceptance-final/gate-map.json` |
 | D-02 修复 | onboarding 期间阻塞型审批不再被 `working()` 吞掉；`bubble-visibility.spec.ts` 4 项（含回归） | `apps/desktop/tests/bubble-visibility.spec.ts` |
 | ask-once 治理 | 定时窗口授权 fail-closed 退役：设置页禁用并说明、决策层不再放行、仅保留精确匹配 grant；`approval-security.test.mjs` 6 项 | `nisse/packages/host-integration/tests/approval-security.test.mjs` |
-| 签名范围 | `codesign` 660 native files PASS；Gatekeeper 首开 `BLOCKED-EXTERNAL`（未公证，符合预期） | `native-signatures.json` |
+| 签名范围 | `codesign` 660 native files PASS；Gatekeeper 首开 `BLOCKED-EXTERNAL`（未公证，符合预期） | `.mvv-build/evidence/native-signatures.json` |
 
 ## 2. 未完成项（如实分类）
 
