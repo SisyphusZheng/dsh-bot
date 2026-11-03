@@ -220,19 +220,19 @@
     "reason": "Reuse official desktop tray for macOS with existing product icon and explicit size"
   },
   "README.md": {
-    "sha": "fef00609b1d4c0913672856da14cb7074412d191",
+    "sha": "d531b8c8dcccd7ba05d4e59e73942af60bdc69b3",
     "mode": "100644",
-    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video link added for the 0.0.1 candidate; upstream bilingual record archived in git history"
+    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },
   "README.zh.md": {
-    "sha": "f1ff1405c66ec0e3404a39bf105f2f825b28dabf",
+    "sha": "7a6583955cb15f7517b449645166fe90bc2c5ad6",
     "mode": "100644",
-    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video link added for the 0.0.1 candidate; upstream bilingual record archived in git history"
+    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },
   "README.i18n.yaml": {
-    "sha": "446c241d9803524fbc1753056322bf3b575e629c",
+    "sha": "3646675095f7276692372efa1758148a52afe655",
     "mode": "100644",
-    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video link added for the 0.0.1 candidate; upstream bilingual record archived in git history"
+    "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },
   "apps/cli/tests/web-browser-open.expected.e2e.ts": {
     "sha": "3e69bceec54894111e34aa160dbc6b17db26ab3f",

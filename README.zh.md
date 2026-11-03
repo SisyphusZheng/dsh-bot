@@ -103,12 +103,11 @@ flowchart LR
 
 ## 工程验证
 
-门禁状态、验收计数、产物 SHA 与证据路径统一见 [product/CURRENT-STATUS.md](product/CURRENT-STATUS.md)；本 README 不再复制容易过时的数字。历史候选的原始证据按目录保存在 `review/`，构建与验收脚本在 `product/tools/`。安全默认权限与越界审批（S1–S3）、取消入口与凭据写入的结论、以及各自**未覆盖的入口**，都以索引中的对应章节为准（本 README 不复述边界）。
+门禁状态、验收计数、产物 SHA 与证据路径统一见 [product/CURRENT-STATUS.md](product/CURRENT-STATUS.md)；本 README 不再复制容易过时的数字。历史候选的验收记录保存在交付包与内部归档中（不随公开仓库发布），构建与验收脚本在 `product/tools/`。安全默认权限与越界审批（S1–S3）、取消入口与凭据写入的结论、以及各自**未覆盖的入口**，都以索引中的对应章节为准（本 README 不复述边界）。
 
 可复核的入口：
 
-- 打包验收：[`review/0.0.1-mac-voice-approval-2026-10-29/STATUS.zh.md`](review/0.0.1-mac-voice-approval-2026-10-29/STATUS.zh.md)
-- 气泡层级修复：[`review/0.0.1-mac-bubble-level-2026-10-29/STATUS.zh.md`](review/0.0.1-mac-bubble-level-2026-10-29/STATUS.zh.md)
+- 打包验收与气泡层级修复记录：保存在交付包与内部归档中，不随公开仓库发布
 - 构建/验收脚本：[`product/tools/build-macos.sh`](product/tools/build-macos.sh)、[`product/tools/accept-macos.sh`](product/tools/accept-macos.sh)
 
 ### 还没验证的
@@ -159,7 +158,6 @@ product/voice-worker-src/  Pipecat VoiceWorker、ASR/TTS、语音控制
 nisse/packages/host-integration/  Host/Bridge 与 DSH 集成
 product/tools/         构建、验收、安装、测量工具
 product/CURRENT-STATUS.md  当前事实入口（提交、产物 SHA、E/U/R、门禁缺口）
-review/                每个候选的验收证据（绑定源码 SHA）
 docs/                  产品、架构、路线图与演示脚本
 ```
 

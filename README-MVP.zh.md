@@ -54,4 +54,4 @@ Memory 的 Linux 单元/进程测试使用真实 adapter + 明确的 HTTP backen
 
 所有验证在 Work 本地运行；未调用 GitHub Actions。仅新建无 PR 的 MVP 分支，避免仓库的 PR 工作流。不要为验收本候选版本随意创建 PR，否则已有工作流会运行。
 
-本轮恢复范围、测试证据与原生限制见 [恢复交付记录](review/pet-restoration-2026-10-27/RESULTS.json)。Mac 构建命令保持 `bash product/tools/build-macos.sh`。
+本轮恢复范围、测试证据与原生限制保存在交付包与内部归档中（不随公开仓库发布）。Mac 构建命令保持 `bash product/tools/build-macos.sh`。
