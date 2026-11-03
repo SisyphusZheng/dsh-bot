@@ -220,17 +220,17 @@
     "reason": "Reuse official desktop tray for macOS with existing product icon and explicit size"
   },
   "README.md": {
-    "sha": "d531b8c8dcccd7ba05d4e59e73942af60bdc69b3",
+    "sha": "7b62e9706d4d79cea8cdcc5b683959bd65ca0520",
     "mode": "100644",
     "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },
   "README.zh.md": {
-    "sha": "7a6583955cb15f7517b449645166fe90bc2c5ad6",
+    "sha": "8460aa90a5b1fa4d49610ed17f4321f69989b21c",
     "mode": "100644",
     "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },
   "README.i18n.yaml": {
-    "sha": "3646675095f7276692372efa1758148a52afe655",
+    "sha": "bbe6997e1c5384f757ca10992ff2dba0745db267",
     "mode": "100644",
     "reason": "Product README replaces upstream DeepSeek Harness landing page; demo video linked and review/ evidence removed from the public tree; upstream bilingual record archived in git history"
   },

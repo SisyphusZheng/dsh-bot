@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
 /nisse-dsh-bot:
-  en: e21b3f75c517256f
-  zh: 783f253801e3ae9d
+  en: 352bf1e3782a14bb
+  zh: 544d160fe8bb909b
 /nisse-dsh-bot/section:
   en: 99d16c10f091c5b6
   zh: 99d16c10f091c5b6

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 <p align="center">
   <a href="docs/demo/dsh-bot-0.0.1-demo.mp4"><img src="docs/assets/demo-cover.png" alt="Nisse：桌面上的语音 Agent" width="860"></a>
   <br>
-  <sub><a href="docs/demo/dsh-bot-0.0.1-demo.mp4">▶ 观看 2 分 31 秒演示视频</a>（30 MB，MP4）· 分镜与旁白见 <a href="docs/demo/SCRIPT.zh.txt">docs/demo/SCRIPT.zh.txt</a></sub>
+  <sub><a href="docs/demo/dsh-bot-0.0.1-demo.mp4">▶ 观看 2 分 31 秒演示视频</a>（1080p，约 8 MB，MP4）· 分镜与旁白见 <a href="docs/demo/SCRIPT.zh.txt">docs/demo/SCRIPT.zh.txt</a></sub>
 </p>
 
 当前状态只看 [product/CURRENT-STATUS.md](product/CURRENT-STATUS.md)：产品版本、开发分支、候选包身份、原生打包自动验收的结论，以及真人声学/TCC/真实 Provider/个人记忆库等人工边界都在那里维护；本 README 不复制版本、提交号、产物 SHA 与验收计数。
