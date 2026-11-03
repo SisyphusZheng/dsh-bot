@@ -64,7 +64,7 @@
 | 真实工具执行 | **PASS**：`bash` 工具创建 `/tmp/uat-approval-probe.txt`（内容 `uat-ok`） | 同上 |
 | 审批允许一次 | **PASS**：真实 sandbox escalation → `interaction.resolve allowed-once` → 副作用生成（`~/uat-approval-probe.txt`，12 B） | 同上 |
 | 审批拒绝 | **PASS**：`rejected` → 副作用未发生 | 同上 |
-| 真实个人 Hindsight | **PASS**：备份 476 MiB → 真实库写入 → 退出 → 重启 → 新会话 → 正确召回「蓝色鲸鱼-884fdb12」 | UAT-HINDSIGHT.md |
+| 真实个人 Hindsight | **PASS**：备份 → 真实库写入 → 退出 → 重启 → 新会话 → 正确召回（验收暗号与库内测试事实已按授权删除，记录保存在内部归档） | 内部归档（不随公开仓库发布） |
 | 退出与重启 | **PASS**：退出 2–3 s、descriptor 清理、端口释放、无残留进程 | UAT-STABILITY.md |
 | 真人语音十轮 / TCC / 物理桌面交互 / 30 分钟连续使用 | `BLOCKED-EXTERNAL` / `NOT-TESTED` | UAT-VOICE.md、UAT-DESKTOP.md |
 
