@@ -356,6 +356,32 @@ function renderPermissionsPanel(panel){
     panel.appendChild(noticeBox);
     panel.appendChild(el('div', 'divider'));
   }
+  panel.appendChild(el('div', 'panel-title', '权限档位'));
+  panel.appendChild(hint('Bot 冷启动按这个档位应用，和 Bot 主窗口左下角显示的权限保持一致；默认跟随你在 DSH 里选的档位。'));
+  var presetRow = el('div', 'row');
+  presetRow.appendChild(el('div', 'label', '权限档位'));
+  var presetWrap = el('div', 'field');
+  var presetSelect = document.createElement('select');
+  var presetOptions = [
+    ['user-default', '跟随 DSH 会话（推荐）'],
+    ['workspace-write', '工作区写入（默认安全）'],
+    ['danger-full-access', '完全权限（高风险：越界写入不再逐次审批）'],
+  ];
+  for (var pi = 0; pi < presetOptions.length; pi++){ var po = document.createElement('option'); po.value = presetOptions[pi][0]; po.textContent = presetOptions[pi][1]; presetSelect.appendChild(po); }
+  var storedPreset = (config.agent && config.agent.permissionPreset) || 'user-default';
+  if (!presetOptions.some(function(item){ return item[0] === storedPreset; })){ storedPreset = 'user-default'; }
+  presetSelect.value = storedPreset;
+  presetSelect.onchange = function(ev){
+    if (!config.agent) config.agent = { mode: 'dsh', workspace: '', session: '' };
+    config.agent.permissionPreset = ev.target.value;
+    markDirty();
+    render();
+  };
+  presetWrap.appendChild(presetSelect);
+  presetWrap.appendChild(hint('选择“完全权限”后越界写入不再弹审批气泡；请只在完全信任 Bot 时使用。改完保存并重启 Bot 生效。'));
+  presetRow.appendChild(presetWrap);
+  panel.appendChild(presetRow);
+  panel.appendChild(el('div', 'divider'));
   panel.appendChild(el('div', 'panel-title', '审批粒度'));
   panel.appendChild(hint('Bot 代替你操作电脑时，什么时候需要你确认。保存后由桌宠与 DSH 按此执行。'));
   // 0.0.1 disables the timed window: one confirmation opened it for ANY later sandbox escalation,

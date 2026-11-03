@@ -162,4 +162,10 @@ describe('legacy full-access managed profile migration', () => {
     expect(runtime.status().permissionNotice).toBe('')
     expect(readFileSync(migrationFile, 'utf8')).toContain('workspace-write')
   })
+  it('applies the explicit Bot permission tier instead of the delegated default', () => {
+    const patch = managedProfilePatch({ agent: { permissionPreset: 'danger-full-access' } }, '/home/bot-home', false, null)
+    expect(patch).toContain('permissionPreset: danger-full-access')
+    expect(patch).not.toContain('permissionPreset: user-default')
+  })
+
 })

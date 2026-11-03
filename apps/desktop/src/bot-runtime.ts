@@ -30,6 +30,7 @@ export interface BotRuntimeConfig {
   approval?: { mode?: string; onceMinutes?: number }
   behavior?: { pauseOnInput?: boolean; allowScreenView?: boolean }
   app?: { autoStart?: boolean; keepRunning?: boolean; responseStyle?: 'concise' | 'detailed' }
+  agent?: { mode?: string; workspace?: string; session?: string; permissionPreset?: string }
   persona?: {
     name?: string
     personality?: string
@@ -120,7 +121,7 @@ export function managedProfilePatch(
     '  config:',
     `    ipcDir: ${JSON.stringify(join(dshHome, 'bot'))}`,
     `    workspaceDir: ${JSON.stringify(workspace)}`,
-    '    permissionPreset: user-default',
+    `    permissionPreset: ${String(config.agent?.permissionPreset || 'user-default')}`,
     ...(memory === null ? [] : [
       `    memoryUrl: ${JSON.stringify(memory.url)}`,
       `    memoryToken: ${JSON.stringify(memory.token)}`,
