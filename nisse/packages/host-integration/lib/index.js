@@ -9,6 +9,7 @@ import { decideProductApproval, effectiveApprovalMode } from './approval-decisio
 import { createSnapshotStore } from './snapshot.mjs'
 import { createStateStore, createReceiptStore } from './persistence.mjs'
 import { createConversationService } from './conversation-service.mjs'
+import { resolvePermissionPreset } from './permission-preset.mjs'
 import { productIdentity } from './identity.mjs'
 import { createInteractionRegistry } from './interaction-registry.mjs'
 import { createCancelRouter, currentCancelScope, legacyCancelRequest } from './cancel-routing.mjs'
@@ -438,7 +439,7 @@ export function apply(ctx, config = {}) {
       queueTtlMs: (Number(process.env.DSH_PENDING_INPUT_TTL || 0) || 60) * 1000,
       draftTtlMs: (Number(process.env.DSH_INPUT_DRAFT_TTL || 0) || 30) * 1000,
       settleMs: Number(process.env.DSH_INPUT_SETTLE_MS || 0) || 650,
-      drainMs: Number(process.env.DSH_HOLD_DRAIN_MS || 0) || 3000,
+      drainMs: Number(process.env.DSH_HOLD_DRAIN_MS || 0) || 6000,
     },
     log,
   })
@@ -1107,22 +1108,29 @@ export function apply(ctx, config = {}) {
     const width = { 'read-only': 0, 'workspace-write': 1, 'danger-full-access': 2 }
     const fallbackBundle = { sandbox: 'workspace-write', approval: 'ask' }
     const presets = ctx.permissionPresets || ctx.get?.('permissionPresets')
+    // `user-default` keeps the user's own DSH selection authoritative: narrowing it on
+    // every cold start is what made the visible chip and the effective sandbox disagree.
+    const effectivePreset = resolvePermissionPreset({ requested: permissionPreset, presets, session })
+    if (effectivePreset !== permissionPreset) {
+      auditEvent('permission.preset_delegated', { requested: permissionPreset, resolved: effectivePreset })
+      log('permission preset delegated to the user selection', { requested: permissionPreset, resolved: effectivePreset })
+    }
     let bundle = fallbackBundle
     if (presets && typeof presets.resolve === 'function') {
-      try { bundle = presets.resolve(permissionPreset) }
+      try { bundle = presets.resolve(effectivePreset) }
       catch (error) {
-        auditEvent('permission.preset_unknown', { preset: permissionPreset, error: messageOf(error) })
+        auditEvent('permission.preset_unknown', { preset: effectivePreset, error: messageOf(error) })
         log('permission preset unknown; falling back to the conservative bundle: ' + messageOf(error))
       }
     } else {
-      auditEvent('permission.preset_unavailable', { preset: permissionPreset })
+      auditEvent('permission.preset_unavailable', { preset: effectivePreset })
       log('permissionPresets service unavailable; verifying the composed permission only')
     }
     const before = effectivePermissionOf(session)
     if (presets && typeof presets.set === 'function') {
-      try { presets.set(session, permissionPreset) }
+      try { presets.set(session, effectivePreset) }
       catch (error) {
-        auditEvent('permission.preset_apply_failed', { preset: permissionPreset, error: messageOf(error) })
+        auditEvent('permission.preset_apply_failed', { preset: effectivePreset, error: messageOf(error) })
         log('permission preset apply failed: ' + messageOf(error))
       }
     }
@@ -1130,33 +1138,33 @@ export function apply(ctx, config = {}) {
     const declaredWidth = width[bundle.sandbox] ?? width['workspace-write']
     const actualWidth = after === null ? declaredWidth : (width[after.sandbox] ?? declaredWidth)
     if (after !== null && actualWidth > declaredWidth) {
-      throw new Error(`SESSION_PERMISSION_UNVERIFIED: session sandbox "${after.sandbox}" is wider than preset "${permissionPreset}" (${bundle.sandbox}); refusing to run the Bot wider than the configured bundle`)
+      throw new Error(`SESSION_PERMISSION_UNVERIFIED: session sandbox "${after.sandbox}" is wider than preset "${effectivePreset}" (${bundle.sandbox}); refusing to run the Bot wider than the configured bundle`)
     }
     if (after === null) {
-      auditEvent('permission.unverified', { preset: permissionPreset })
+      auditEvent('permission.unverified', { preset: effectivePreset })
       log('bot session permission unverified: no sandbox/shell service exposed the effective mode')
     } else if (after.approval === 'never' && bundle.approval === 'ask') {
-      auditEvent('permission.approval_narrowed', { preset: permissionPreset, approval: after.approval })
+      auditEvent('permission.approval_narrowed', { preset: effectivePreset, approval: after.approval })
     }
     permissionState = after === null
-      ? { preset: permissionPreset, sandbox: 'unverified', approval: null, verified: false }
-      : { preset: permissionPreset, sandbox: after.sandbox, approval: after.approval ?? bundle.approval, verified: true }
+      ? { preset: effectivePreset, sandbox: 'unverified', approval: null, verified: false }
+      : { preset: effectivePreset, sandbox: after.sandbox, approval: after.approval ?? bundle.approval, verified: true }
     if (before !== null && after !== null && before.sandbox !== after.sandbox) {
-      auditEvent('permission.mode_changed', { preset: permissionPreset, from: before.sandbox, to: after.sandbox })
-      log('bot session permission changed', { preset: permissionPreset, from: before.sandbox, to: after.sandbox })
+      auditEvent('permission.mode_changed', { preset: effectivePreset, from: before.sandbox, to: after.sandbox })
+      log('bot session permission changed', { preset: effectivePreset, from: before.sandbox, to: after.sandbox })
       if (before.sandbox === 'danger-full-access') {
         push('permission.downgraded', {
           sessionId: String(session.id),
           data: {
             from: before.sandbox,
             to: after.sandbox,
-            preset: permissionPreset,
-            recover: '0.0.1 起默认权限已收紧为工作区写入 + 越界逐次审批。如确需全文访问，请在 DSH 会话中显式执行 /permission danger-full-access（最高风险，仅在你完全信任 Bot 时使用）。',
+            preset: effectivePreset,
+            recover: '当前会话权限比上一状态更窄。Bot 会沿用你在 DSH 权限选择器里选中的档位；如需完全访问，请在 Bot 主窗口左下角选择“完全权限”。',
           },
         })
       }
     }
-    log('permission preset applied', { preset: permissionPreset, sandbox: permissionState.sandbox, approval: permissionState.approval, verified: permissionState.verified })
+    log('permission preset applied', { preset: effectivePreset, sandbox: permissionState.sandbox, approval: permissionState.approval, verified: permissionState.verified })
     return after
   }
 

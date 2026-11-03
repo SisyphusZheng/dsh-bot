@@ -417,7 +417,7 @@ function renderPermissionsPanel(panel){
   panel.appendChild(buildCheckboxRow('操作键鼠时停止桌面任务', '键鼠接管会停止当前桌面任务；语音发起的任务、说话键操作和等待审批不触发自动停止。', 'pauseOnInput', behavior.pauseOnInput !== false));
   var inputNote=document.createElement('p');inputNote.textContent='右键桌宠可开启语音或停止任务。离线唤醒在本机检测；开启语音后，收音期间音频发送给语音供应商。按住说话松键即结束收音；气泡取消只取消录音，停止任务请用任务卡或菜单。';panel.appendChild(inputNote);
   panel.appendChild(buildCheckboxRow('允许屏幕查看类工具（尽力而为，不是能力隔离）', '只是对名称/描述看起来像截图、屏幕查看、电脑操作的工具做尽力关闭；不保证拦住任意第三方工具。Bot 默认配置没有挂载任何截图/桌面控制能力，真实屏幕访问还受 macOS 屏幕录制权限约束。', 'allowScreenView', behavior.allowScreenView === true));
-  panel.appendChild(hint('默认工作区写入：Bot 默认只能在 Bot 工作区与平台临时目录（/tmp、系统用户临时目录）内写入；其他位置的写入会被 DSH 沙箱拒绝，之后由 Bot 发起单次提权，并在桌宠气泡里逐次审批。'));
+  panel.appendChild(hint('权限档位以你在这里或 Bot 主窗口左下角选择的权限为准：Bot 冷启动沿用你最后选择的档位，不再强制收窄，前台显示与实际执行一致。选择“完全权限”时越界写入不再逐次审批（高风险，请只在信任时使用）；默认的“工作区写入”仍会在越界时弹出审批。'));
   panel.appendChild(hint('审批模式与行为开关保存在 Bot 配置（config.json，权限 0600）里，实际执行由 main.ts / host-integration / 桌宠接线后生效。'));
 }
 function memoryItemNode(item){
