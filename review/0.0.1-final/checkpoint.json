@@ -266,6 +266,6 @@
     ],
     "acceptance": "base 15/15 PASS; B2 native 9/9 PASS (incl C5); overall PASS (exit 0)",
     "acceptanceEvidence": ".mvv-build/acceptance-final/ (copied from /tmp/dsh-accept-wt3)",
-    "docsDelta": "only product/CURRENT-STATUS.md and review/0.0.1-final/** after the build commit"
+    "docsDelta": "docs + demo video + README + upstream allowlist metadata only; no runtime source or packaging input after the build commit"
   }
 }

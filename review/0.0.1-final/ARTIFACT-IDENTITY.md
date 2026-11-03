@@ -20,7 +20,7 @@
 | 打包源码是否干净 | `dshBuildDirty=false` | asar `package.json` |
 | 签名 | ad-hoc；`codesign --verify --deep --strict` PASS | 验收 `native-signatures` 阶段 |
 | Gatekeeper | 未公证 → 首开 `BLOCKED-EXTERNAL` | `native-signatures.json` |
-| 源码/产物差异 | 构建提交 `625416e3` 之后的提交只改 `product/CURRENT-STATUS.md` 与 `review/0.0.1-final/**`；`git diff --name-only 625416e3 HEAD` 不含 `apps/`、`packages/`、`nisse/`、`product/` 源码路径 | `git diff --stat 625416e3 HEAD` |
+| 源码/产物差异 | 构建提交 `625416e3` 之后的提交只改文档与仓库元数据：`README.md`、`README.zh.md`、`README.i18n.yaml`、`docs/demo/dsh-bot-0.0.1-demo.mp4`、`product/CURRENT-STATUS.md`、`review/0.0.1-final/**`、`product/upstream-allowlist.json`（仅用于 `verify-upstream` 的上游校验清单，不进入 App 产物）。`git diff --name-only 625416e3 HEAD` 不含 `apps/`、`packages/`、`nisse/` 运行时代码，也不含任何打包输入 | `git diff --stat 625416e3 HEAD` |
 
 ## 2. 交付位置
 
