@@ -1,18 +1,21 @@
 # dsh-bot 0.0.1 交付与验收交接
 
-候选身份（最终）：源码 = 构建 = HEAD `42052107ccf78513d904e09be6e61d79b5518abb`，DMG `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg`，SHA-256 `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041`，702,295,947 B，`app.asar` SHA-256 `8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef`。上一候选 `884fdb12`（`127551d1…`）保留回滚，不含本轮 D-02/ask-once 修复。当前事实入口是 [product/CURRENT-STATUS.md](../../product/CURRENT-STATUS.md) §0。
+候选身份（最终）：源码 = 构建 = 构建时 HEAD `625416e3f7cba1817bcd4d9900852780c542cd86`，DMG `dsh-bot-0.0.1-625416e3-mac-arm64-unsigned.dmg`，SHA-256 `2cd451e6f99ded685ea1d25c3feedc47f5a12c5bb9a207fdd335e69b5158c54d`，702,198,085 B，`app.asar` SHA-256 `d72c32e71e5d87cc9aaa18f5e27175a22f3db5d00da80c4b560f540502818937`。本轮在上一候选基础上修复了丢弃输入循环、播放尾音 barge 误判、慢 ASR 迟到草稿、退出误报语音连接失败、TTS 空片段，以及“前台显示完全权限但后台被收窄”的权限不一致；旧候选已按“只保留最新”清理。当前事实入口是 [product/CURRENT-STATUS.md](../../product/CURRENT-STATUS.md) §0。
 
 ## 1. 已完成并通过验证（E 层）
 
 | 检查 | 结果 | 证据位置 |
 |---|---|---|
-| 统一本地入口 | `verify-local.sh` exit 0：Node 409/409、Vitest 611 passed + 2 显式 skip、Python 105/105、typecheck 5/5、build 9/9、dev-doctor PASS | `.mvv-build/evidence/verify-local.log` |
-| 生产构建与打包 | `build-macos.sh` exit 0，`PASS packaged source identity: 42052107…`，`dshBuildDirty=false` | `.mvv-build/evidence/build-macos.log`、`macos-build.json` |
+| 统一本地入口 | `verify-local.sh` exit 0：Node 416/416、Vitest 612 passed + 2 显式 skip、Python 107/107、typecheck 5/5、build 9/9、dev-doctor PASS | `.mvv-build/evidence/verify-local.log` |
+| 生产构建与打包 | `build-macos.sh` exit 0，`PASS packaged source identity: 625416e3…`，`dshBuildDirty=false` | `.mvv-build/evidence/build-macos.log`、`macos-build.json` |
 | 原生 15 阶段验收 | base `15/15 PASS`（含 LaunchServices 首启、Bridge、Web boot 与同会话导航、Memory 写入/跨会话/重启召回、两次 shutdown、descriptor 清理） | `.mvv-build/acceptance-final/base-RESULTS.json` |
-| B2 原生检查 | `9/9 PASS`（C5 由人工路径覆盖，本轮已 PASS，不再记为环境阻塞） | `.mvv-build/acceptance-final/native/B2-NATIVE-RESULTS.json` |
+| B2 原生检查 | `9/9 PASS`（含 C5 缺 Memory 负向诊断；首次尝试成功） | `.mvv-build/acceptance-final/native/B2-NATIVE-RESULTS.json` |
 | 三轮稳定性 | 3/3 轮 PASS，`firstAttemptSuccesses=3`，同一 DMG SHA | `.mvv-build/acceptance-final/native/stability/summary.json` |
 | 自动化门禁 | `18/18 PASS, 0 FAIL`，`artifactVerified=true`；边界 16 环境 / 8 外部 / 1 延期 | `.mvv-build/acceptance-final/gate-map.json` |
-| D-02 修复 | onboarding 期间阻塞型审批不再被 `working()` 吞掉；`bubble-visibility.spec.ts` 4 项（含回归） | `apps/desktop/tests/bubble-visibility.spec.ts` |
+| D-02 修复 | onboarding 期间阻塞型审批不再被 `working()` 吞掉；`bubble-visibility.spec.ts` 4 项（含回归） |
+| 丢弃输入循环修复 | 已废弃草稿不再留在 v2 投影；丢弃后气泡立即关闭、同一 capture 不再重弹；见 [RUNTIME-FIXES.md](RUNTIME-FIXES.md) |
+| 语音运行时修复 | 播放结束后不再生成 barge 候选；hold drain 6 s；瞬时 Host 断流不再报错；TTS 纯标点/分句残留不再发空请求 | [RUNTIME-FIXES.md](RUNTIME-FIXES.md) |
+| 权限前后台一致 | Bot 设置新增“权限档位”，托管块按用户选择应用；冷启动不再强制收窄 | `apps/desktop/src/bot-settings-page.ts`、`permission-preset.test.mjs` | `apps/desktop/tests/bubble-visibility.spec.ts` |
 | ask-once 治理 | 定时窗口授权 fail-closed 退役：设置页禁用并说明、决策层不再放行、仅保留精确匹配 grant；`approval-security.test.mjs` 6 项 | `nisse/packages/host-integration/tests/approval-security.test.mjs` |
 | 签名范围 | `codesign` 660 native files PASS；Gatekeeper 首开 `BLOCKED-EXTERNAL`（未公证，符合预期） | `.mvv-build/evidence/native-signatures.json` |
 

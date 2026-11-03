@@ -17,9 +17,24 @@
 
 其它已登记但本轮不动的项（与上一轮 Slop 报告一致）：26 个 pet 死导出裁剪、`nisse/packages/host-integration/lib/` 布局搬迁、跨语言语音错误文案合并、`verify-translation-pairing` 的 10 篇 zh-only 文档、`verify-repository-references` 的策略裁决。
 
+## 2b. 2026-11-03 运行时轮已修复（真实会话日志驱动）
+
+| ID | 问题 | 状态 | 证据 |
+|---|---|---|---|
+| RT-1 | 丢弃输入后草稿仍留在 v2 投影，气泡不关、重复丢弃报 409 | **已修复**（`273becaba1`） | 模型/服务回归测试 + 真实 `/v2/command` 活体验证 |
+| RT-2 | 播放结束后的正常说话被判成对旧播放的 barge，前两个字即“打断”，句子被切碎 | **已修复**（`625416e3`） | `test_vad_after_playback_end_never_starts_a_barge` |
+| RT-3 | ASR final 晚于 3 s drain，被当成“迟到识别”只进草稿 | **已修复**（drain 6 s） | Host 默认值变更 + 单测 |
+| RT-4 | 正常退出时误报“语音连接失败”（SSE 截断） | **已修复** | `ShutdownNoise`：瞬时断流静默、连续失败才上报 |
+| RT-5 | TTS 对“，开头/纯标点/残留 markdown”片段返回零音频（回复静音、朗读 “!”） | **已修复（清洗 + 跳过空片段）** | `test_speech_text.py` |
+| RT-6 | 前台显示“完全权限”，后台被强制收窄 | **已修复** | 设置页“权限档位” + Host 解析 + 托管块；`permission-preset.test.mjs` |
+
+残余（不阻断 0.0.1，登记 0.0.2）：provider 对极少数句子仍可能返回零音频（无重试）；缺 Memory 的负向诊断路径在模态提示期间不响应 SIGTERM（验收 C5 由脚本超时兜底，记为观察项）；语音回复偏长。
+
 ## 3. 0.0.2 交接边界（本轮不实现）
 
 > 0.0.1 处置结果：D-02 已修复；`ask-once` 已 fail-closed 停用；`grant` 先写后校验与 `confirmExact` 客户端断言仍是 P2（未改）；TTS 尾音为 P2/DEFERRED；打包含 `tests/src` 与内嵌构建路径为 P3。
+
+> 2026-11-03 追加：用户确认 **STT 改用 DSH 官方本地 SenseVoice 插件**（`speech-to-text-sensevoice` / `voice-input-bundle`，本地 ONNX，不依赖云端 ASR）列入 0.0.2 评估；0.0.1 继续使用现有 Pipecat + DashScope 链路，但已按上文修复尾音/迟到/空片段问题。
 
 
 | 项 | 当前状态 | 真实影响 | 依赖 | 目标版本 | 验收标准 |

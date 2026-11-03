@@ -12,8 +12,8 @@
 |---|---|
 | 产品版本 | `0.0.1`（`product/versions.json` 与 `apps/desktop/package.json` 一致；本轮由 `0.0.1-beta2` 升版，Runtime 不升级） |
 | Runtime | DeepSeek Harness `0.2.1-rc.3`（tag `dsh-v0.2.1-rc.3`，commit `1f81c047…`），未改动 |
-| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 base 15 阶段 / B2 原生 9 项 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG；产物绑定构建提交 `42052107`，其后只有文档提交，见 §0.2–§0.3） |
-| U：内测可用 | **部分通过，整体未 PASS**：真实 Provider、真实工具执行、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回已实测 PASS；仍缺真人语音十轮与打断、TCC 授权、物理桌面交互、30 分钟连续使用与故障注入（`BLOCKED-EXTERNAL`/`NOT-TESTED`）。见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md) 与 [FINAL-RELEASE-DECISION.md](../review/0.0.1-final/FINAL-RELEASE-DECISION.md) |
+| E：工程完成 | **PASS**（本树实测，`verify-local` / 生产构建 / 原生 base 15 阶段 / B2 原生 9 项 / 三轮稳定 / 18/18 门禁，全部绑定同一源码与同一 DMG；产物绑定构建提交 `625416e3`，其后只有文档提交，见 §0.2–§0.3） |
+| U：内测可用 | **部分通过，整体未 PASS**：真实 Provider、真实工具执行、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回已实测 PASS；按真实会话日志修复了丢弃输入循环、尾音 barge、慢 ASR 迟到草稿、退出误报、TTS 空片段与权限前后台不一致（见 RUNTIME-FIXES.md）；仍缺真人语音十轮与打断、TCC 授权、物理桌面交互、30 分钟连续使用与故障注入（`BLOCKED-EXTERNAL`/`NOT-TESTED`）。见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md) 与 [FINAL-RELEASE-DECISION.md](../review/0.0.1-final/FINAL-RELEASE-DECISION.md) |
 | R：公开发行 | **NOT-STARTED**：仅 ad-hoc 内部签名，无 Developer ID、无公证、无更新源；按计划 DEFERRED 至 0.1.0 |
 | 关键 FAIL | 无（`18/18` 门禁 PASS；边界 16×`BLOCKED-ENVIRONMENT`、8×`BLOCKED-EXTERNAL`、1×`DEFERRED`）；审批专项无 P0（含独立红队复核对账） |
 | 是否可称"0.0.1 正式稳定版" | **不能**。按任务书 §10 的发布条件，E 层与安全层已成立，但 U 层仍缺真人语音/TCC/物理交互/长时间使用。当前决策为 **RESULT B：0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE**，保留 0.0.1 候选身份 |
@@ -22,26 +22,26 @@
 
 | 项 | 值 |
 |---|---|
-| 构建源码 | `42052107ccf78513d904e09be6e61d79b5518abb`（= 产物构建提交；`PASS packaged source identity`；`dshBuildDirty=false`） |
-| DMG 文件名 | `dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
-| DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg` |
-| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/`（含本表全部证据文件）；上一候选 `0.0.1-final-884fdb12/` 保留用于回滚 |
-| DMG SHA-256 | `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041` |
-| DMG 大小 | `702,295,947 B`（`stat -f %z`，交付副本复算一致） |
-| app.asar SHA-256 | `8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef` |
+| 构建源码 | `625416e3f7cba1817bcd4d9900852780c542cd86`（= 产物构建提交；`PASS packaged source identity`；`dshBuildDirty=false`） |
+| DMG 文件名 | `dsh-bot-0.0.1-625416e3-mac-arm64-unsigned.dmg` |
+| DMG 路径（构建输出） | `apps/desktop/.desktop-build/targets/mac-arm64/unsigned-artifacts/dsh-bot-0.0.1-625416e3-mac-arm64-unsigned.dmg` |
+| DMG 交付副本 | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-625416e3/`（含本表全部证据文件）；旧候选已按“只保留最新”清理，旧版回滚镜像为 `~/Documents/projects/nisse/dist/rc3-closure/dsh-bot-0.0.1-beta-mac-arm64-unsigned.dmg` |
+| DMG SHA-256 | `2cd451e6f99ded685ea1d25c3feedc47f5a12c5bb9a207fdd335e69b5158c54d` |
+| DMG 大小 | `702,198,085 B`（`stat -f %z`，交付副本复算一致） |
+| app.asar SHA-256 | `d72c32e71e5d87cc9aaa18f5e27175a22f3db5d00da80c4b560f540502818937` |
 | 签名 | ad-hoc 内部签名，`codesign` 校验 `PASS`（660 native files）；Gatekeeper 首次打开 `BLOCKED-EXTERNAL`（未公证，符合预期，不要求用户关闭 Gatekeeper） |
-| 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `42052107…`、`createdAt` `2026-11-02T14:50:23.841Z`、`artifact.sha256` 同上 |
-| 构建后源码差异 | **仅文档**：`git diff --name-only 42052107 HEAD` 只列 `product/CURRENT-STATUS.md` 与 `review/0.0.1-final/**`，不含 `apps/`、`packages/`、`nisse/`、`product/` 源码路径；验收、稳定与门禁均在该产物上重跑 |
+| 构建清单 | `.mvv-build/evidence/macos-build.json`：`sourceCommit` = `625416e3…`、`createdAt` `2026-11-03T11:37:40.304Z`、`artifact.sha256` 同上 |
+| 构建后源码差异 | **仅文档**：`git diff --name-only 625416e3 HEAD` 只列 `product/CURRENT-STATUS.md` 与 `review/0.0.1-final/**`，不含 `apps/`、`packages/`、`nisse/`、`product/` 源码路径；验收、稳定与门禁均在该产物上重跑 |
 
 ### 0.3 本轮实测（命令与输出）
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| `bash product/tools/verify-local.sh` | **exit 0** | Node `409/409`；Vitest `611 passed` + 2 个显式 `describe.skipIf`；Python `105/105`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS |
-| `bash product/tools/build-macos.sh` | **exit 0** | `PASS packaged source identity: 42052107…`、`dshBuildDirty=false`；构建内测试与门禁全 PASS |
-| `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native **`9/9 PASS`**（含 C5）。在 `/tmp/dsh-accept-wt`（同一提交、user-data 不在 `~/Documents`）运行，避免 macOS Documents TCC 提示干扰 |
+| `bash product/tools/verify-local.sh` | **exit 0** | Node `416/416`；Vitest `612 passed` + 2 个显式 `describe.skipIf`；Python `107/107`；typecheck `5/5`；build `9/9`；`dev-doctor` PASS |
+| `bash product/tools/build-macos.sh` | **exit 0** | `PASS packaged source identity: 625416e3…`、`dshBuildDirty=false`；构建内测试与门禁全 PASS |
+| `bash product/tools/accept-beta2-macos.sh <DMG>` | **overall exit 0** | base `15/15 PASS`；B2 native **`9/9 PASS`**（含 C5）。在 `/tmp/dsh-accept-wt3`（同一提交、user-data 不在 `~/Documents`）运行，避免 macOS Documents TCC 提示干扰 |
 | `node product/tools/stability-beta2.mjs --rounds 3` | **PASS** | 3/3 轮，`firstAttemptSuccesses=3`，同一 DMG SHA。`native/stability/summary.json` |
-| `node product/tools/gate-map.mjs` | **18/18 PASS，0 FAIL** | `gate-map.json`：`artifactVerified=true`，`workspaceHead == sourceCommit == 42052107` |
+| `node product/tools/gate-map.mjs` | **18/18 PASS，0 FAIL** | `gate-map.json`：`artifactVerified=true`，`workspaceHead == sourceCommit == 625416e3` |
 | 首轮尝试失败（如实记录） | 环境问题 → 已定位 | 在仓库路径（`~/Documents/...`）下验收时应用停在 macOS Documents TCC 提示，bridge 未出现；把 user-data 移出 Documents 后复跑即 `15/15` + `9/9`。属环境，不是产品缺陷；详见 ARTIFACT-IDENTITY §3 |
 
 ### 0.4 本轮修复（相对 §1–§9 的历史状态）
@@ -53,6 +53,7 @@
 - **版本冻结**：产品版本 `0.0.1`；测试/冒烟夹具改读 `product/versions.json`；构建输入按声明版本命名。
 - **测试与门禁**：补齐覆盖产品改过的上游源文件的 spec（tray、locale、directory-picker、preload 系列、welcome renderer），修正仍写 `DeepSeek Harness` 的期望值与启动测试的 Electron mock；`welcome` 快照与 tray 期望改为跟随产品名。
 - **Slop 清理**：删除两个零消费者工具与已完成的 rc.3 演练 workflow；README/roadmap/README-MVP 不再复制当前版本事实。
+- **运行时缺陷修复（2026-11-03）**：丢弃输入循环（终态草稿不再投影）、播放尾音 barge 误判、慢 ASR 迟到草稿（hold drain 6 s）、退出误报语音连接失败、TTS 空片段/“!”朗读、权限前后台不一致（设置页“权限档位”+ Host 解析+托管块）。证据与根因：[RUNTIME-FIXES.md](../review/0.0.1-final/RUNTIME-FIXES.md)。
 - 逐项证据与根因：[review/0.0.1-final/PHASE0-AUDIT-REPORT.md](../review/0.0.1-final/PHASE0-AUDIT-REPORT.md)；架构/所有权/Slop/问题矩阵同目录。
 
 ### 0.4.1 真实用户验收（2026-11-02 追加；真实 Provider/Hindsight 结论是数据层面的，与构建无关，在最终候选上同样成立）
@@ -74,6 +75,8 @@
 - `verify-translation-pairing` 仍 FAIL：10 篇 zh-only 产品文档缺英文对与 `.i18n.yaml`。
 - `verify-repository-references` 仍 FAIL：产品状态索引要求记录提交身份，与上游"维护文件禁止引用 commit"规则冲突，需要策略裁决。
 - 审批所有权 P0（气泡双写者、`/approval` fallback 绕过 revision 校验、"始终允许"仅存在于 legacy 端点）与 TTS 播报双状态机：需要产品裁决与双窗口真人验收，登记 0.0.2 第一优先。
+- **STT 本地化**：用户已确认 0.0.2 评估改用 DSH 官方本地 SenseVoice 语音插件（`speech-to-text-sensevoice` / `voice-input-bundle`），替代云端 DashScope ASR；0.0.1 保持现有链路。
+- TTS provider 偶发零音频（无重试）与缺 Memory 负向诊断期间不响应 SIGTERM（P3 观察项）登记 0.0.2。
 - `nisse/packages/host-integration/lib/` 源码位于被 `.gitignore` 覆盖的目录（force-add），属布局缺陷，单独一轮处理。
 - U 层与 R 层全部未验证项见 [DELIVERY-0.0.1.md](../review/0.0.1-final/DELIVERY-0.0.1.md)；逐项状态见 [UAT-RESULTS.md](../review/0.0.1-final/UAT-RESULTS.md)，剩余问题与 0.0.2 交接见 [REMAINING-ISSUES.md](../review/0.0.1-final/REMAINING-ISSUES.md)。
 

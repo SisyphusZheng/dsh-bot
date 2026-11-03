@@ -10,8 +10,8 @@
 | 本轮最终全部 refs | `~/Documents/projects/dsh-bot-backups/0.0.1-final-20261102/0.0.1-stable-all-refs.bundle` | 约 56 MiB | 收尾时在最终 HEAD 生成，`git bundle verify` 通过（complete history）；确切字节数与 SHA-256 记录在同目录 `0.0.1-stable-all-refs.bundle.sha256` 与 `FINAL-CLOSURE-IDENTITY.txt`（bundle 无法包含自身摘要，故摘要不写进提交） |
 | 真实用户数据（UAT 前） | `~/Documents/projects/dsh-bot-backups/uat-real-20261102T210818/dsh-bot` | 476 MiB | `ditto` 整目录，含 `dsh-home/memory`、profiles、凭据文件与权限 |
 | 真实 `config.json` 原始字节 | 同上备份内 + `/tmp/real-config-original.json` | 1,133 B | UAT 期间只临时改 `app.autoStart`，已按原字节还原 |
-| DMG 交付副本（最终） | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-42052107/` | 702,295,947 B | SHA-256 `a97fb231…`，源码 = 构建 = `42052107` |
-| DMG 交付副本（上一候选，回滚用） | `~/Documents/projects/dsh-bot-candidates/0.0.1-final-884fdb12/` | 702,248,231 B | SHA-256 `127551d1…`，不含本轮修复 |
+| DMG 交付副本（最终） | `~/Documents/projects/dsh-bot-candidates/0.0.1-stable-625416e3/` | 702,198,085 B | SHA-256 `2cd451e6…`，源码 = 构建 = `625416e3` |
+| 旧版回滚镜像 | `~/Documents/projects/nisse/dist/rc3-closure/dsh-bot-0.0.1-beta-mac-arm64-unsigned.dmg` | 780,327,376 B | SHA-256 `6dc0db38…`，已核对与旧安装 asar/二进制一致；旧候选目录已按“只保留最新”清理 |
 | 旧安装 `/Applications/dsh-bot.app` | 原地保留 | — | 版本 `0.0.1-beta`，未覆盖 |
 
 ## 2. 代码回滚

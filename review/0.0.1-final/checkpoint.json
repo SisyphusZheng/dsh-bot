@@ -1,7 +1,7 @@
 {
   "schema": "dsh-bot/0.0.1-final/checkpoint@1",
   "objective": "Take dsh-bot from 0.0.1-beta2 development candidate to a complete, stable, architecture-clean 0.0.1 product, with evidence and a macOS candidate bound to the frozen source.",
-  "currentPhase": "Phase G complete + delivery: final candidate re-accepted and re-gated, all-refs bundle regenerated and verified; RESULT B (human UAT outstanding)",
+  "currentPhase": "Phase H complete: runtime fixes built, accepted and gated; RESULT B (human UAT outstanding)",
   "phases": [
     {
       "id": "Phase 0",
@@ -140,6 +140,18 @@
           "reversible": true
         }
       ]
+    },
+    {
+      "round": 4,
+      "at": "2026-11-03T19:55:00+08:00",
+      "done": [
+        "Reproduced the user-reported UI loop and fixed the terminal-draft projection (previous build).",
+        "Fixed tail-barge misdetection, extended the hold drain, silenced transient host-link drops, and sanitized TTS fragments.",
+        "Made the Bot permission follow the user choice (setting + managed block + Host resolution) so the visible and effective permission agree.",
+        "Pruned old worktrees/candidates/backups per the user request (dsh-bot* 5 -> 2 projects, candidates 10 -> 1, ~35 GiB freed).",
+        "Rebuilt candidate 625416e3, re-ran verify-local/build/acceptance/stability/gates.",
+        "Acceptance PASS: base 15/15, B2 9/9, stability 3/3, gates 18/18 on the new DMG."
+      ]
     }
   ],
   "decisions": [
@@ -173,6 +185,12 @@
       "decision": "Record the user's confirmation of RESULT B and of the human-UAT plan without reopening the development cycle.",
       "reason": "The user accepted the final decision; the remaining RESULT A gate is human-only acceptance on the same DMG, which the agent cannot fabricate or substitute with test counts.",
       "reversible": true
+    },
+    {
+      "id": "D10",
+      "decision": "Keep the user permission choice authoritative for the Bot session instead of narrowing it to the safe bundle on every cold start.",
+      "reason": "The visible permission chip and the effective sandbox disagreed; honoring the explicit choice (safe default preserved when unset) is the only way to make front-end and back-end consistent.",
+      "reversible": true
     }
   ],
   "blockers": [
@@ -185,26 +203,26 @@
     }
   ],
   "nextActions": [
-    "User completes the human UAT checklist bound to DMG SHA-256 a97fb231… (voice ten rounds, TCC, physical desktop, 30 minutes, fault injection, always-allow two-step confirm and revoke).",
-    "User reports results; a failed item reopens only that item, not the whole cycle.",
-    "Only after the human UAT passes: consider RESULT A and any release metadata work (Developer ID, notarisation, update feed)."
+    "Install the new DMG (or keep the installed build) and run the human UAT checklist; the permission tier is now honored across cold starts.",
+    "Human voice ten rounds / TCC / physical desktop / 30-minute use / fault injection remain the only RESULT A blockers.",
+    "0.0.2: local SenseVoice STT, TTS empty-response retry, missing-Memory SIGTERM handling, approval ownership items."
   ],
   "finalState": {
-    "finalHead": "42052107ccf78513d904e09be6e61d79b5518abb",
+    "finalHead": "625416e3f7cba1817bcd4d9900852780c542cd86",
     "finalTree": "c8eef4426af732ed5ae262ccfa327b7f9863e2f4",
     "productVersion": "0.0.1",
     "runtimeVersion": "0.2.1-rc.3",
-    "candidateSourceCommit": "42052107ccf78513d904e09be6e61d79b5518abb",
-    "dmg": "dsh-bot-0.0.1-42052107-mac-arm64-unsigned.dmg",
-    "dmgSha256": "a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041",
-    "dmgBytes": 702295947,
-    "appAsarSha256": "8fc4f57771330ab8025cb27678f3d1de9e0cdb4f11f23b07e481edb641bebaef",
-    "verifyLocal": "exit 0 (Node 409/409, Vitest 611 passed + 2 explicit skips, Python 105/105, typecheck 5/5, build 9/9)",
+    "candidateSourceCommit": "625416e3f7cba1817bcd4d9900852780c542cd86",
+    "dmg": "dsh-bot-0.0.1-625416e3-mac-arm64-unsigned.dmg",
+    "dmgSha256": "2cd451e6f99ded685ea1d25c3feedc47f5a12c5bb9a207fdd335e69b5158c54d",
+    "dmgBytes": 702198085,
+    "appAsarSha256": "d72c32e71e5d87cc9aaa18f5e27175a22f3db5d00da80c4b560f540502818937",
+    "verifyLocal": "exit 0 (Node 416/416, Vitest 612 passed + 2 explicit skips, Python 107/107, typecheck 5/5, build 9/9)",
     "buildMacos": "exit 0, packaged source identity PASS, dshBuildDirty=false",
     "nativeBase": "15/15 PASS",
     "nativeB2": "9/9 PASS (all, including C5)",
-    "stability": "3/3 rounds PASS, firstAttemptSuccesses=3",
-    "gateMap": "18/18 PASS, 0 FAIL, workspaceHead == sourceCommit",
+    "stability": "3/3 rounds PASS, firstAttemptSuccesses=3, same DMG SHA",
+    "gateMap": "18/18 PASS, 0 FAIL, artifactVerified=true, workspaceHead == sourceCommit",
     "approvalAudit": "no P0; D-02 fixed; ask-once retired fail-closed; 6-case matrix",
     "uat": {
       "realProvider": "PASS (6 turns)",
@@ -236,6 +254,18 @@
       "sha256RecordedAt": "0.0.1-stable-all-refs.bundle.sha256 and FINAL-CLOSURE-IDENTITY.txt in the same directory",
       "verify": "git bundle verify: complete history, 13 refs"
     },
-    "userAcknowledgment": "2026-11-02: user accepted RESULT B and the section 4 human-UAT plan; no release push, tag or PR requested."
+    "userAcknowledgment": "2026-11-02: user accepted RESULT B and the section 4 human-UAT plan; no release push, tag or PR requested.",
+    "buildCommit": "625416e3f7cba1817bcd4d9900852780c542cd86",
+    "runtimeFixes": [
+      "draft discard closure",
+      "tail-barge suppression",
+      "hold drain 6s",
+      "transient host-error silence",
+      "TTS fragment sanitize",
+      "permission choice honored"
+    ],
+    "acceptance": "base 15/15 PASS; B2 native 9/9 PASS (incl C5); overall PASS (exit 0)",
+    "acceptanceEvidence": ".mvv-build/acceptance-final/ (copied from /tmp/dsh-accept-wt3)",
+    "docsDelta": "only product/CURRENT-STATUS.md and review/0.0.1-final/** after the build commit"
   }
 }

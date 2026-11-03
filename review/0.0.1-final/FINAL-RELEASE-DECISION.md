@@ -1,14 +1,14 @@
 # 最终发布决策（0.0.1）
 
-决策时间：2026-11-02（第三轮收尾）。对象：源码与产物同一提交 `42052107ccf78513d904e09be6e61d79b5518abb`，DMG SHA-256 `a97fb231ffe4842c3123d3f87a28dec60ca5e73625394fd337b9eb585ec15041`。
+决策时间：2026-11-03（第四轮，运行时修复后）。对象：源码与产物同一构建提交 `625416e3f7cba1817bcd4d9900852780c542cd86`，DMG `dsh-bot-0.0.1-625416e3-mac-arm64-unsigned.dmg`，SHA-256 `2cd451e6f99ded685ea1d25c3feedc47f5a12c5bb9a207fdd335e69b5158c54d`。
 
 ## 1. 决策结果
 
 # RESULT B：0.0.1 ENGINEERING-COMPLETE / UAT-INCOMPLETE
 
-- **工程（E）：PASS。** 同一 DMG 上 `verify-local` exit 0、生产构建 exit 0、原生 base 15/15、B2 native 9/9、三轮稳定 3/3、门禁 18/18，且源码与产物是同一提交。
-- **安全：PASS（无 P0）。** 审批四项全部定级 P1/P2；本轮已修复 D-02（P1）并把 `ask-once` 的宽泛授权入口按 fail-closed 停用（P2→关闭），遗留仅为 P2/P3 与需真人参与的服务端确认问题。
-- **用户验收（U）：部分通过。** 真实 Provider、真实工具、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回均已实测 PASS；**真人语音十轮、TCC 授权、物理桌面交互、30 分钟连续使用、故障注入仍未完成**。
+- **工程（E）：PASS。** 同一 DMG 上 `verify-local` exit 0（Node 416、Vitest 612、Python 107）、生产构建 exit 0、原生 base 15/15、B2 native 9/9（含 C5）、三轮稳定 3/3、门禁 18/18，且源码与产物是同一构建提交。
+- **安全：PASS（无 P0）。** 审批四项全部定级 P1/P2；已修复 D-02（P1）并把 `ask-once` 的宽泛授权入口按 fail-closed 停用（P2→关闭）。本轮另修复权限一致性：Bot 会话按用户在设置/DSH 中选择的权限档位运行（默认仍为安全档），不再出现“前台显示完全权限、后台被收窄”。
+- **用户验收（U）：部分通过。** 真实 Provider、真实工具、审批允许/拒绝、真实个人 Hindsight 写入与重启+新会话召回均已实测 PASS；本轮按真实会话日志修复了语音/权限的 5 类运行时缺陷（见 RUNTIME-FIXES.md），但**真人语音十轮、TCC 授权、物理桌面交互、30 分钟连续使用、故障注入仍未完成**。
 - **发行（R）：NOT-STARTED。** ad-hoc 签名、未公证、无更新源；按计划 DEFERRED 到 0.1.0。
 
 因此**不宣布 0.0.1 STABLE**。当前候选是"工程与安全门禁全部通过、仅缺真人验收"的稳定候选；用户完成 §4 的真人项目后即可升级为 RESULT A。
@@ -19,13 +19,16 @@
 
 | 门禁 | 状态 | 证据 |
 |---|---|---|
-| 工程门禁 | PASS | `verify-local` exit 0：Node 409/409、Vitest 611 passed + 2 显式 skip、Python 105/105、typecheck 5/5、build 9/9 |
-| 生产构建 | PASS | `build-macos.sh` exit 0；`PASS packaged source identity: 42052107…`；`dshBuildDirty=false` |
+| 工程门禁 | PASS | `verify-local` exit 0：Node 416/416、Vitest 612 passed + 2 显式 skip、Python 107/107、typecheck 5/5、build 9/9 |
+| 生产构建 | PASS | `build-macos.sh` exit 0；`PASS packaged source identity: 625416e3…`；`dshBuildDirty=false` |
 | 原生启动/退出/重启 | PASS | base 15/15（含两次 LaunchServices、bridge、web boot、memory、两次 shutdown、descriptor 清理） |
 | 产物身份明确 | PASS | 源码 = 构建 = 最终 HEAD；DMG/asar SHA 见 ARTIFACT-IDENTITY |
 | 无未解释 FAIL | PASS | 首轮验收失败已定位为 Documents TCC 提示（环境），迁移 user-data 后 15/15 + 9/9 |
 | 无 P0 | PASS | APPROVAL-SECURITY-REVIEW + 独立红队对账 |
 | D-02 已解决 | PASS | `bubble-visibility.ts` + 回归测试；见 D02-APPROVAL-ONBOARDING.md |
+| 丢弃输入不循环 | PASS | 终态草稿不再进入投影；单测 + 真实 `/v2/command` 活体验证；见 RUNTIME-FIXES.md |
+| 语音运行时缺陷 | PASS（自动） | 尾音 barge/慢 ASR/退出误报/TTS 空片段已修；真机十轮仍 BLOCKED-EXTERNAL |
+| 权限前后台一致 | PASS | 用户选择持久化并应用；`permission-preset.test.mjs` 4 项 |
 | ask-once 无宽泛授权入口 | PASS | 失败关闭停用；见 ASK-ONCE-SECURITY.md |
 | Legacy endpoint 不绕过校验 | PASS | `/approval` 仍需 Bearer 令牌，且不再有窗口放行 |
 | Revision 校验有效 | PASS | 安全矩阵 6/6；`REVISION_MISMATCH` |
@@ -45,9 +48,10 @@
 
 ## 3. 本轮修复与产物
 
-- 修复提交 `078d0ba7d0`：D-02 气泡归属 + `ask-once` 失败关闭停用 + 测试。
-- 产物重建于 `42052107`（含修复），验收、稳定、门禁全部在该产物上重跑，**不继承旧 DMG 证据**。
-- 旧候选 `884fdb12`（SHA `127551d1…`）保留用于回滚，不含本轮修复。
+- `078d0ba7d0`：D-02 气泡归属 + `ask-once` 失败关闭停用 + 测试（上一候选 `42052107`）。
+- `273becaba1`：丢弃输入循环修复（终态草稿不再投影、已丢弃 capture 不再重弹）。
+- `625416e3`：播放尾音 barge 误判、慢 ASR 迟到草稿（drain 6 s）、退出误报语音连接失败、TTS 空片段、权限前后台一致性。
+- 产物重建于 `625416e3`，验收、稳定、门禁全部在该产物上重跑，**不继承旧 DMG 证据**；旧候选已按“只保留最新”清理，旧版回滚镜像为 `~/Documents/projects/nisse/dist/rc3-closure/dsh-bot-0.0.1-beta-mac-arm64-unsigned.dmg`。
 
 ## 4. 升级到 RESULT A 所需（只差真人，不需改代码）
 
