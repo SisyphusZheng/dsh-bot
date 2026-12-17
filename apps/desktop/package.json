@@ -46,7 +46,7 @@
     "@deepseek-ai/cordis": "workspace:~",
     "@deepseek-ai/dsh-api-gateway": "workspace:*",
     "electron-updater": "^6.8.9",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "ws": "^8.21.3",
     "koffi": "3.1.1",
     "extract-zip": "^2.0.1",
